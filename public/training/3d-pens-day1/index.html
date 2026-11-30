@@ -25,9 +25,9 @@
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body { background: #DDE3EC; color: var(--ink); font-family: var(--font); overflow: hidden; }
-  .viewport { position: fixed; inset: 0; display: grid; place-items: center; }
+  .viewport { position: fixed; inset: 0; overflow: hidden; }
   .stage {
-    width: 1600px; height: 900px; flex: none; position: relative; overflow: hidden;
+    width: 1600px; height: 900px; position: absolute; left: 50%; top: 50%; margin: -450px 0 0 -800px; overflow: hidden;
     transform-origin: center center;
     background-color: var(--ground);
     background-image: radial-gradient(var(--dot) 1.6px, transparent 1.7px);
@@ -245,6 +245,98 @@
   .controls:hover, .controls:focus-within { opacity: 1; }
   .controls button { font: 700 13px var(--font); background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 8px; padding: 7px 11px; cursor: pointer; }
   .controls button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+  .compact-only { display: none; }
+  @media (hover: none) { .controls { opacity: 1; } }
+
+  /* phones, small windows and heavy browser zoom: normal-flow slides with a nav bar.
+     Keep this query in sync with `compact` in the script. */
+  @media (max-width: 820px), (max-height: 500px) {
+    .compact-only { display: block; }
+    .wide-only { display: none !important; }
+    .viewport { bottom: calc(64px + env(safe-area-inset-bottom)); }
+    .stage { inset: 0; width: 100%; height: 100%; margin: 0; box-shadow: none; transform: none !important; touch-action: pan-y pinch-zoom; }
+    .topbar { height: 56px; padding: 0 16px; gap: 12px; }
+    .topbar img { height: 22px; }
+    .partchip { font-size: 12px; gap: 6px; padding: 3px 10px 3px 6px; border-width: 2px; min-width: 0; }
+    .partchip i { width: 12px; height: 12px; border-width: 2px; flex: none; }
+    #partname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .foot { display: none; }
+    .progress { height: 6px; border-top-width: 2px; }
+
+    .slide { inset: 56px 0 6px; padding: 20px 20px 28px; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .slide > * { flex: none; }
+    .kicker { gap: 8px; margin-bottom: 10px; }
+    .num { font-size: 13px; }
+    h1 { font-size: 46px; }
+    h2 { font-size: 34px; }
+    h3 { font-size: 21px; }
+    .lead { font-size: 19px; }
+    .body { flex: none; min-height: 0; margin-top: 20px; justify-content: flex-start !important; }
+    .badge { font-size: 12px !important; border-width: 2px; padding: 4px 10px; }
+    .daypill { font-size: 13px; padding: 5px 12px; border-width: 2px; gap: 8px; }
+    .daypill b { white-space: nowrap; }
+    .squiggle { display: none; }
+
+    .split, .title-grid, .roles, .slide [style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; gap: 22px !important; }
+    .split, .title-grid, .collage { flex: none; }
+    .stack { gap: 16px !important; }
+    .slide .ladder, .slide .duo { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 14px !important; }
+    .ladder .card { height: auto !important; min-height: 136px; gap: 8px; }
+    .ladder svg { max-width: 100%; }
+    ul.roomkey { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 15px; font-weight: 700; }
+    .roomkey i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border: 2px solid var(--ink); border-radius: 50%; }
+    .card { padding: 16px 18px !important; box-shadow: 5px 5px 0 var(--ink); }
+    .card p, .role p, .slide p[style*="font-size"]:not(.lead) { font-size: 18px !important; }
+
+    .photo, .slide .photo[style] { height: auto !important; aspect-ratio: 4 / 3; box-shadow: 5px 5px 0 var(--ink); }
+    .photo img { position: absolute; inset: 0; }
+    .photo.broken::after { font-size: 16px; }
+    .photo figcaption { font-size: 11px; }
+    .photo .tag { font-size: 13px; left: 8px; top: 8px; padding: 2px 10px; border-width: 2px; }
+    .collage { gap: 16px; }
+    .collage.c3 { grid-template-columns: minmax(0, 1fr); }
+    .collage.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    ul.ticks li, ul.ticks.sm li { font-size: 19px; padding-left: 38px; }
+    ul.ticks li::before { width: 24px; height: 24px; border-width: 2px; border-radius: 7px; top: 0; }
+    ul.ticks li::after { left: 8px; top: 4px; width: 7px; height: 12px; border-width: 0 3px 3px 0; }
+    ul.ticks.dots li::before { width: 14px; height: 14px; top: .35em; left: 4px; }
+    ol.steps li, ol.steps.big li, ol.steps.sm li { font-size: 20px; grid-template-columns: 42px 1fr; gap: 14px; }
+    ol.steps li::before, ol.steps.big li::before, ol.steps.sm li::before { width: 42px; height: 42px; font-size: 20px; border-width: 2px; box-shadow: 3px 3px 0 var(--ink); }
+
+    table.t { font-size: 17px; }
+    .t th { font-size: 12px; padding: 10px 14px; }
+    .t td { padding: 12px 14px; }
+    .tablecard { padding: 0 !important; }
+    .ag { grid-template-columns: 46px 1fr auto; gap: 10px; padding: 10px 12px; box-shadow: 4px 4px 0 var(--ink); }
+    .ag time, .ag span { font-size: 16px; }
+    .ag em { font-size: 11px; letter-spacing: 0; padding: 2px 8px; white-space: nowrap; }
+    .fl { grid-template-columns: 36px 1fr auto; gap: 12px; padding: 10px 12px; box-shadow: 4px 4px 0 var(--ink); }
+    .fl b { width: 36px; height: 36px; font-size: 17px; }
+    .fl span { font-size: 17px; } .fl small { font-size: 14px; white-space: nowrap; }
+    .q { font-size: 22px; grid-template-columns: 46px 1fr; gap: 14px; }
+    .q i { width: 46px; height: 46px; font-size: 24px; border-radius: 12px; }
+    .statement { font-size: 54px; }
+    .bubble { font-size: 25px !important; padding: 14px 18px; border-radius: 16px; box-shadow: 5px 5px 0 var(--ink); }
+    .body > .bubble { margin-top: 24px; }
+
+    .notes { left: 12px; right: 12px; bottom: 18px; max-height: 45%; overflow-y: auto; padding: 14px 16px; font-size: 16px; }
+    .controls { right: 0; opacity: 1; height: calc(64px + env(safe-area-inset-bottom)); padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: #fff; border-top: 2px solid var(--ink); align-items: stretch; }
+    .controls button { flex: 1 1 auto; font-size: 15px; min-width: 0; padding: 7px 8px; white-space: nowrap; }
+    .controls .pager-m { align-self: center; flex: none; min-width: 54px; text-align: center; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    #notesBtn .wide-only { display: none; }
+    #nextBtn { background: var(--blue); color: #fff; }
+    #prevBtn { order: 1; } .pager-m { order: 2; } #nextBtn { order: 4; } #notesBtn { order: 3; }
+    #popBtn, #fsBtn { display: none; }
+    #notesBtn[aria-pressed="true"] { background: var(--yellow); }
+  }
+  @media (max-height: 500px) and (min-width: 600px) {
+    .split, .title-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; align-items: start !important; }
+    .slide .ladder { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    .collage.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .collage.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
   @media (prefers-reduced-motion: reduce) { .slide, .progress span { transition: none; } .badge.live i { animation: none; } }
 </style>
 </head>
@@ -270,7 +362,7 @@
           <p class="lead" style="margin-top:26px">Hands-on training for after-school and summer staff.</p>
         </div>
         <figure class="photo" style="height:560px;z-index:2">
-          <img src="img/dscf3572-1.webp" alt="A child uses a Start+ pen to build a standing 3D rocket" referrerpolicy="no-referrer">
+          <img src="/training/3d-pens-day1/img/dscf3572-1.webp" alt="A child uses a Start+ pen to build a standing 3D rocket" referrerpolicy="no-referrer">
           <figcaption>Photo: 3Doodler</figcaption>
         </figure>
       </div>
@@ -309,7 +401,7 @@
             </ul>
           </div>
           <figure class="photo">
-            <img src="img/5-splus-local-contents.jpg" alt="What comes in the Start+ set: pen, strands, charging cable and activity guide" referrerpolicy="no-referrer" style="object-fit:contain;background:#F7D447">
+            <img src="/training/3d-pens-day1/img/5-splus-local-contents.jpg" alt="What comes in the Start+ set: pen, strands, charging cable and activity guide" referrerpolicy="no-referrer" style="object-fit:contain;background:#F7D447">
             <figcaption>Photo: 3Doodler</figcaption>
           </figure>
         </div>
@@ -335,9 +427,9 @@
       <h2>How do you think <span class="hl">this was made?</span></h2>
       <div class="body">
         <div class="collage c3">
-          <figure class="photo"><img src="img/butterfly1.jpg" alt="A 3D pen butterfly resting on leaves" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
-          <figure class="photo"><img src="img/nametag-image.jpg" alt="3D pen name tags" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
-          <figure class="photo"><img src="img/trees.jpg" alt="Standing 3D pen trees" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/butterfly1.jpg" alt="A 3D pen butterfly resting on leaves" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/nametag-image.jpg" alt="3D pen name tags" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/trees.jpg" alt="Standing 3D pen trees" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
         </div>
       </div>
       <template class="n">Hold your real samples up to the camera too. Take 2–3 guesses, then move on.</template>
@@ -347,7 +439,8 @@
       <div class="kicker"><span class="num">06</span></div>
       <h2>How a 3D pen works</h2>
       <div class="body" style="justify-content:center">
-        <svg class="diagram" viewBox="0 0 1400 470" role="img" aria-label="Four steps: a plastic strand goes in, the pen warms it, soft plastic comes out, it cools into a hard shape">
+        <svg class="diagram wide-only" viewBox="0 0 1400 470" role="img" aria-label="Four steps: a plastic strand goes in, the pen warms it, soft plastic comes out, it cools into a hard shape">
+          <g id="how">
           <g style="stroke:#20293A;stroke-width:3">
             <rect x="8" y="8" width="300" height="440" rx="18" style="fill:#20293A"/><rect x="0" y="0" width="300" height="440" rx="18" style="fill:#FFFFFF"/>
             <rect x="372" y="8" width="300" height="440" rx="18" style="fill:#20293A"/><rect x="364" y="0" width="300" height="440" rx="18" style="fill:#FFFFFF"/>
@@ -393,7 +486,9 @@
             <text x="878" y="330">It comes</text><text x="878" y="370">out soft</text>
             <text x="1242" y="330">It hardens</text><text x="1242" y="370">in seconds</text>
           </g>
-        </svg>
+        </g></svg>
+        <svg class="diagram compact-only" viewBox="-4 -4 680 460" aria-hidden="true"><use href="#how"/></svg>
+        <svg class="diagram compact-only" viewBox="724 -4 680 460" aria-hidden="true"><use href="#how"/></svg>
       </div>
       <template class="n">Keep it simple. This is the same explanation they'll give kids.</template>
     </section>
@@ -411,8 +506,8 @@
             </ul>
             <div class="bubble" style="font-size:46px;margin-top:10px">With a pen, you are the printer.</div>
           </div>
-          <figure class="photo"><img src="img/pexels-7508801.jpeg" alt="A hot glue gun" referrerpolicy="no-referrer"><span class="tag">Glue gun</span><figcaption>Photo: cottonbro studio / Pexels</figcaption></figure>
-          <figure class="photo"><img src="img/dsc04945-1.webp" alt="A child building up off the table with a 3D pen" referrerpolicy="no-referrer" style="object-position:60% 50%"><span class="tag">3D pen</span><figcaption>Photo: 3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/pexels-7508801.jpeg" alt="A hot glue gun" referrerpolicy="no-referrer"><span class="tag">Glue gun</span><figcaption>Photo: cottonbro studio / Pexels</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/dsc04945-1.webp" alt="A child building up off the table with a 3D pen" referrerpolicy="no-referrer" style="object-position:60% 50%"><span class="tag">3D pen</span><figcaption>Photo: 3Doodler</figcaption></figure>
         </div>
       </div>
       <template class="n">Kids love <b>"you are the printer."</b> Use that line in class.</template>
@@ -432,7 +527,7 @@
               <li><span class="hl-y">Rated ages 6+</span></li>
             </ul>
           </div>
-          <figure class="photo"><img src="img/3doodler-lifestyle-1040.jpg" alt="A smiling child holds up a Start+ pen" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/3doodler-lifestyle-1040.jpg" alt="A smiling child holds up a Start+ pen" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
         </div>
       </div>
       <template class="n">Point out the 6+ rating. Kindergartners are often 5, so they work with an adult (more on slide 22). Regular PLA or ABS filament will not work in this pen.</template>
@@ -493,7 +588,7 @@
             </ul>
             <div class="card tint" style="margin-top:14px"><p style="font-size:26px;font-weight:700;line-height:1.35">A dead pen is the #1 reason a lesson falls apart.</p></div>
           </div>
-          <figure class="photo"><img src="img/3doodler-edu-start-earning-pack-12pens.jpg" alt="A classroom set of Start+ pens with strands and lesson cards" referrerpolicy="no-referrer" style="object-fit:contain;background:#fff"><figcaption>Photo: 3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/3doodler-edu-start-earning-pack-12pens.jpg" alt="A classroom set of Start+ pens with strands and lesson cards" referrerpolicy="no-referrer" style="object-fit:contain;background:#fff"><figcaption>Photo: 3Doodler</figcaption></figure>
         </div>
       </div>
       <template class="n">A dead pen is the number one reason a lesson falls apart. Make charging part of the cleanup routine.</template>
@@ -525,7 +620,7 @@
               <li>Draw a little until the new color comes through cleanly</li>
             </ol>
           </div>
-          <figure class="photo"><img src="img/lp-s--plastickit-full.jpg" alt="A box of Start+ strands sorted in rainbow colors" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/lp-s--plastickit-full.jpg" alt="A box of Start+ strands sorted in rainbow colors" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
         </div>
       </div>
       <template class="n"><b>DO IT WITH ME:</b> everyone switches colors once. Tip: let kids pick colors before they start, so there's less swapping mid-build.</template>
@@ -565,7 +660,7 @@
       <div class="kicker"><span class="num">14</span></div>
       <h2>The skill ladder</h2>
       <div class="body" style="justify-content:flex-end">
-        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:18px;align-items:end">
+        <div class="ladder" style="display:grid;grid-template-columns:repeat(6,1fr);gap:18px;align-items:end">
           <div class="card" style="height:190px;padding:18px;display:flex;flex-direction:column;justify-content:space-between">
             <svg viewBox="0 0 120 50" style="width:110px;height:46px" aria-hidden="true"><g style="fill:#CC4177;stroke:#20293A;stroke-width:3"><circle cx="16" cy="25" r="10"/><circle cx="50" cy="25" r="10"/><circle cx="84" cy="25" r="10"/></g></svg>
             <div><div class="num">Step 1</div><h3>Dots</h3></div>
@@ -605,7 +700,7 @@
             <div class="card"><h3 style="color:var(--pink)">Line</h3><p style="font-size:28px;margin-top:8px;font-weight:600">Press, <span class="hl">pause</span>, move slowly, <span class="hl">pause</span>, release</p></div>
             <div class="bubble" style="font-size:38px">Slow is better than fast</div>
           </div>
-          <figure class="photo"><img src="img/lettering-small.jpg" alt="Practicing lines and loops with a 3D pen on a grid" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/lettering-small.jpg" alt="Practicing lines and loops with a 3D pen on a grid" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
         </div>
       </div>
       <template class="n"><b>DO IT WITH ME:</b> make 5 dots, then 3 lines. The pause at the start and end is what makes lines stick.</template>
@@ -623,7 +718,7 @@
               <li>Each line should touch the last one</li>
             </ol>
           </div>
-          <figure class="photo"><img src="img/003-3doodlerbundle-doodlepad-749484fd-81c3-4bb2-94d6-f067eadc77b5-x700.jpg" alt="A Start+ pen filling in a shape on the DoodlePad" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/003-3doodlerbundle-doodlepad-749484fd-81c3-4bb2-94d6-f067eadc77b5-x700.jpg" alt="A Start+ pen filling in a shape on the DoodlePad" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
         </div>
       </div>
       <template class="n"><b>DO IT WITH ME:</b> draw and fill a square. Show me on camera.</template>
@@ -641,7 +736,7 @@
               <li>Wait a few seconds, then peel it off gently</li>
             </ol>
           </div>
-          <figure class="photo"><img src="img/7-splus-local-closeup.jpg" alt="Tracing a stencil through the clear DoodlePad with a Start+ pen" referrerpolicy="no-referrer" style="object-position:60% 100%;transform:scale(1.3);transform-origin:60% 100%"><figcaption>Photo: 3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/7-splus-local-closeup.jpg" alt="Tracing a stencil through the clear DoodlePad with a Start+ pen" referrerpolicy="no-referrer" style="object-position:60% 100%;transform:scale(1.3);transform-origin:60% 100%"><figcaption>Photo: 3Doodler</figcaption></figure>
         </div>
       </div>
       <template class="n"><b>DO IT WITH ME:</b> trace and peel a simple shape from the activity guide. Show me your piece.</template>
@@ -660,7 +755,7 @@
               <li>Hold still for a few seconds while it hardens</li>
             </ol>
           </div>
-          <figure class="photo"><img src="img/trees1.jpg" alt="Flat 3D pen pieces joined so they stand up as trees" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/trees1.jpg" alt="Flat 3D pen pieces joined so they stand up as trees" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
         </div>
       </div>
       <template class="n"><b>DO IT WITH ME:</b> join two pieces. <b>Checkpoint:</b> everyone holds up a standing 3D piece. That's the whole ladder.</template>
@@ -706,6 +801,11 @@
               <circle cx="410" cy="512" r="11" style="fill:#4757F1;stroke:#20293A;stroke-width:2.5"/><circle cx="436" cy="512" r="11" style="fill:#CC4177;stroke:#20293A;stroke-width:2.5"/><text x="456" y="518">Two kids per station</text>
             </g>
           </svg>
+          <ul class="roomkey compact-only">
+            <li><i style="background:var(--blue)"></i>Color cups</li>
+            <li><i style="background:#fff;border-radius:3px"></i>Used-strands cup</li>
+            <li><i style="background:var(--blue)"></i><i style="background:var(--pink)"></i>Two kids per station</li>
+          </ul>
         </div>
       </div>
       <template class="n">Setup before kids walk in saves 10 minutes of class time. Ask trainees how many pens they expect to have and sketch their layout together.</template>
@@ -724,7 +824,7 @@
             </div>
             <div class="card tint" style="padding:18px 26px"><p style="font-size:26px;font-weight:700">Switch roles when the timer goes off</p></div>
           </div>
-          <figure class="photo"><img src="img/photo-id289-1.webp" alt="Kids working together at a table with 3D pens" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/photo-id289-1.webp" alt="Kids working together at a table with 3D pens" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
         </div>
       </div>
       <template class="n">Roles keep the kid without the pen busy. Use a visual timer and switch every 5 minutes.</template>
@@ -757,7 +857,7 @@
               <li>Pens stay on the table</li>
             </ul>
           </div>
-          <figure class="photo"><img src="img/pexels-8535214.jpeg" alt="A teacher guiding young children at an art table" referrerpolicy="no-referrer"><figcaption>Photo: Ksenia Chernaya / Pexels</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/pexels-8535214.jpeg" alt="A teacher guiding young children at an art table" referrerpolicy="no-referrer"><figcaption>Photo: Ksenia Chernaya / Pexels</figcaption></figure>
         </div>
       </div>
       <template class="n">For kindergarten, the adult can operate the pen while the child traces, or the adult guides the child's hand. Ask: <b>"Who will be the extra adult in your room?"</b></template>
@@ -794,7 +894,7 @@
             <div class="fl"><b>4</b><span>Share: show and tell</span><small>5 min</small></div>
             <div class="fl"><b>5</b><span>Clean up</span><small>3 min</small></div>
           </div>
-          <figure class="photo"><img src="img/butterfly1.jpg" alt="A finished 3D pen butterfly" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/butterfly1.jpg" alt="A finished 3D pen butterfly" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
         </div>
       </div>
       <template class="n">Make a butterfly ahead of time to use as the hook. Trainees will experience the lesson as students first, then teach it.</template>
@@ -812,7 +912,7 @@
               <li>Let each piece cool, then peel</li>
             </ul>
           </div>
-          <figure class="photo"><img src="img/butterfly2-image.jpg" alt="Butterfly stencil with two wings and a body" referrerpolicy="no-referrer" style="object-fit:contain;background:#fff"><figcaption>Stencil: 3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/butterfly2-image.jpg" alt="Butterfly stencil with two wings and a body" referrerpolicy="no-referrer" style="object-fit:contain;background:#fff"><figcaption>Stencil: 3Doodler</figcaption></figure>
         </div>
       </div>
       <template class="n"><b>LIVE</b> and <b>DO IT WITH ME</b>. Use a butterfly stencil from the activity guide or the one you email ahead.</template>
@@ -831,9 +931,9 @@
               <li>Repeat for the other wing</li>
             </ol>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;min-height:0">
-            <figure class="photo"><img src="img/butterfly3-image.jpg" alt="Flat butterfly pieces on the pad" referrerpolicy="no-referrer"><span class="tag">Flat</span><figcaption>Photo: 3Doodler</figcaption></figure>
-            <figure class="photo"><img src="img/butterfly1.jpg" alt="Finished butterfly with wings angled up" referrerpolicy="no-referrer" style="object-position:55% 50%"><span class="tag">Standing</span><figcaption>Photo: 3Doodler</figcaption></figure>
+          <div class="duo" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;min-height:0">
+            <figure class="photo"><img src="/training/3d-pens-day1/img/butterfly3-image.jpg" alt="Flat butterfly pieces on the pad" referrerpolicy="no-referrer"><span class="tag">Flat</span><figcaption>Photo: 3Doodler</figcaption></figure>
+            <figure class="photo"><img src="/training/3d-pens-day1/img/butterfly1.jpg" alt="Finished butterfly with wings angled up" referrerpolicy="no-referrer" style="object-position:55% 50%"><span class="tag">Standing</span><figcaption>Photo: 3Doodler</figcaption></figure>
           </div>
         </div>
       </div>
@@ -881,7 +981,7 @@
               <li>Build a frame, then fill it in with other materials</li>
             </ul>
           </div>
-          <figure class="photo"><img src="img/ring-jewelry-box1.jpg" alt="A wooden box decorated with a 3D pen lid design" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/ring-jewelry-box1.jpg" alt="A wooden box decorated with a 3D pen lid design" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
         </div>
       </div>
       <template class="n">There's no 3D printer or computer in these rooms, and that's fine. The pen fits right in with everyday makerspace materials.</template>
@@ -918,10 +1018,10 @@
           <span class="badge hands" style="font-size:19px;text-transform:none;letter-spacing:0">Snowflake or holiday ornament</span>
         </div>
         <div class="collage c4">
-          <figure class="photo"><img src="img/nametag-image.jpg" alt="3D pen name tags" referrerpolicy="no-referrer"><figcaption>3Doodler</figcaption></figure>
-          <figure class="photo"><img src="img/1080x1080.jpg" alt="3D pen daisy and sunflower" referrerpolicy="no-referrer"><figcaption>3Doodler</figcaption></figure>
-          <figure class="photo"><img src="img/ig-2.jpg" alt="3D pen party glasses" referrerpolicy="no-referrer"><figcaption>3Doodler</figcaption></figure>
-          <figure class="photo"><img src="img/ornamnets.jpg" alt="3D pen holiday ornaments" referrerpolicy="no-referrer"><figcaption>3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/nametag-image.jpg" alt="3D pen name tags" referrerpolicy="no-referrer"><figcaption>3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/1080x1080.jpg" alt="3D pen daisy and sunflower" referrerpolicy="no-referrer"><figcaption>3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/ig-2.jpg" alt="3D pen party glasses" referrerpolicy="no-referrer"><figcaption>3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/ornamnets.jpg" alt="3D pen holiday ornaments" referrerpolicy="no-referrer"><figcaption>3Doodler</figcaption></figure>
         </div>
       </div>
       <template class="n">Each one uses the same skill ladder: trace, fill, peel, join.</template>
@@ -937,7 +1037,7 @@
             <div class="card" style="padding:20px 26px"><h3>Show and tell</h3><p style="font-size:24px;color:var(--slate);margin-top:6px">"I made... I used... Next time I'll..."</p></div>
             <div class="card tint" style="padding:20px 26px"><h3>"I can" check</h3><p style="font-size:24px;color:var(--ink);margin-top:6px;font-weight:600">I can draw a line. I can trace and peel. I can make it stand up.</p></div>
           </div>
-          <figure class="photo"><img src="img/trees.jpg" alt="Finished 3D pen trees displayed together" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/trees.jpg" alt="Finished 3D pen trees displayed together" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
         </div>
       </div>
       <template class="n">Keep assessment light and fun at this age.</template>
@@ -975,7 +1075,7 @@
               <p style="font-size:24px;margin-top:10px;font-weight:700"><span class="hl-y">Set up next to an outlet</span></p>
             </div>
           </div>
-          <figure class="photo"><img src="img/61aa67c-sol.jpg" alt="The SCRIB3D P1 3D printing pen" referrerpolicy="no-referrer" style="object-fit:contain;background:#fff"><figcaption>Photo: SCRIB3D</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day1/img/61aa67c-sol.jpg" alt="The SCRIB3D P1 3D printing pen" referrerpolicy="no-referrer" style="object-fit:contain;background:#fff"><figcaption>Photo: SCRIB3D</figcaption></figure>
         </div>
       </div>
       <template class="n">Thank them. Remind them that Day 2 uses a pen with a hot tip, so they should set up near an outlet, on a table without clutter.</template>
@@ -991,7 +1091,8 @@
 <div class="controls" aria-label="Slide controls">
   <button type="button" id="prevBtn">← Prev</button>
   <button type="button" id="nextBtn">Next →</button>
-  <button type="button" id="notesBtn" aria-pressed="false">Notes on slide (N)</button>
+  <span class="pager-m compact-only" id="pagerM"></span>
+  <button type="button" id="notesBtn" aria-pressed="false">Notes<span class="wide-only"> on slide (N)</span></button>
   <button type="button" id="popBtn">Notes window (P)</button>
   <button type="button" id="fsBtn">Full screen (F)</button>
 </div>
@@ -1005,6 +1106,7 @@
   const partname = document.getElementById('partname');
   const notes = document.getElementById('notes');
   const notesBtn = document.getElementById('notesBtn');
+  const compact = window.matchMedia('(max-width: 820px), (max-height: 500px)');
   let i = 0, pop = null;
 
   document.querySelectorAll('.photo img').forEach(img => {
@@ -1043,6 +1145,8 @@
     const cur = slides[i];
     stage.className = 'stage ' + (cur.dataset.part || 'p1');
     partname.textContent = cur.dataset.partname || '';
+    document.getElementById('pagerM').textContent = (i + 1) + ' / ' + slides.length;
+    cur.scrollTop = 0;
     pager.innerHTML = '<b>' + (i + 1) + '</b> / ' + slides.length;
     bar.style.width = ((i + 1) / slides.length * 100) + '%';
     notes.innerHTML = '<strong>Trainer notes</strong>' + noteHTML(cur);
@@ -1061,7 +1165,16 @@
     else if (e.key === 'f' || e.key === 'F') toggleFs();
   }
   document.addEventListener('keydown', onKey);
-  stage.addEventListener('click', e => { const r = stage.getBoundingClientRect(); show(e.clientX < r.left + r.width * 0.3 ? i - 1 : i + 1); });
+  stage.addEventListener('click', e => { if (compact.matches) return; const r = stage.getBoundingClientRect(); show(e.clientX < r.left + r.width * 0.3 ? i - 1 : i + 1); });
+  // compact layout: swipe left/right between slides (vertical drags scroll the slide)
+  let touch = null;
+  stage.addEventListener('touchstart', e => { touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+  stage.addEventListener('touchend', e => {
+    if (!touch || !compact.matches || (window.visualViewport && window.visualViewport.scale > 1.05)) return;
+    const dx = e.changedTouches[0].clientX - touch.x, dy = e.changedTouches[0].clientY - touch.y;
+    touch = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) show(dx < 0 ? i + 1 : i - 1);
+  }, { passive: true });
   document.getElementById('prevBtn').onclick = () => show(i - 1);
   document.getElementById('nextBtn').onclick = () => show(i + 1);
   notesBtn.onclick = toggleNotes;
