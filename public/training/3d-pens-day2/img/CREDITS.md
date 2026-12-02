@@ -19,4 +19,4 @@ Downloaded from the original hotlinked URLs in the 3D Pens Day 2 deck.
 | `ig-earthmonth.jpg` | https://s3.amazonaws.com/cdn.help.the3doodler.com/20230413144540/IG_EarthMonth.jpg |
 | `3doodler-lifestyle-1040.jpg` | https://the3doodler.com/cdn/shop/files/3Doodler_lifestyle_1040.jpg?v=1770127500&width=900 |
 | `create-12-plastic-img-0859-1.jpg` | https://the3doodler.com/cdn/shop/files/Create-12-plastic-IMG_0859-1.jpg?width=1200 |
-| `edu-hero-2-2.jpg` | https://the3doodler.com/cdn/shop/files/EDU_Hero_2_2.webp?width=1400 |
+| `pexels-photo-7417152.jpeg` | https://images.pexels.com/photos/7417152/pexels-photo-7417152.jpeg?auto=compress&cs=tinysrgb&w=1400 |

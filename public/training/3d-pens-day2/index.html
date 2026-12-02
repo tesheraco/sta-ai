@@ -959,40 +959,51 @@
             <li>Filament sorted by color</li>
             <li>Three safety rules posted where everyone can see them</li>
           </ul>
-          <div><svg class="diagram" viewBox="0 0 820 560" role="img" aria-label="Bird's-eye classroom: pair stations along two walls with outlets, cords taped along the walls, a filament station and the safety poster">
+          <div><svg class="diagram" viewBox="0 0 820 560" role="img" aria-label="Bird's-eye classroom: pair stations along two walls with outlets, cords taped from each outlet to its station, a filament station and the safety poster">
+            <defs>
+              <g id="d2outlet"><rect x="-11" y="-8" width="22" height="16" rx="4" style="fill:#FFFFFF;stroke:#20293A;stroke-width:2.5"/><line x1="-3" y1="-3" x2="-3" y2="3" style="stroke:#20293A;stroke-width:2"/><line x1="3" y1="-3" x2="3" y2="3" style="stroke:#20293A;stroke-width:2"/></g>
+              <g id="d2stn">
+                <rect x="0" y="0" width="170" height="80" rx="10" style="fill:#FDF2D9;stroke:#20293A;stroke-width:3"/>
+                <rect x="20" y="16" width="58" height="48" rx="5" style="fill:#EDEEFE;stroke:#20293A;stroke-width:2.5"/>
+                <rect x="92" y="16" width="58" height="48" rx="5" style="fill:#EDEEFE;stroke:#20293A;stroke-width:2.5"/>
+                <circle cx="49" cy="106" r="16" style="fill:#4757F1;stroke:#20293A;stroke-width:3"/>
+                <circle cx="121" cy="106" r="16" style="fill:#CC4177;stroke:#20293A;stroke-width:3"/>
+              </g>
+            </defs>
             <rect x="8" y="8" width="804" height="544" rx="22" style="fill:#20293A"/>
             <rect x="0" y="0" width="804" height="544" rx="22" style="fill:#FFFFFF;stroke:#20293A;stroke-width:3"/>
-            <!-- outlet walls -->
-            <rect x="0" y="0" width="804" height="16" rx="8" style="fill:#F4C041"/>
-            <rect x="0" y="0" width="16" height="544" rx="8" style="fill:#F4C041"/>
-            <g id="outlet"><rect x="0" y="0" width="22" height="16" rx="4" style="fill:#FFFFFF;stroke:#20293A;stroke-width:2.5"/><line x1="8" y1="5" x2="8" y2="11" style="stroke:#20293A;stroke-width:2"/><line x1="14" y1="5" x2="14" y2="11" style="stroke:#20293A;stroke-width:2"/></g>
-            <use href="#outlet" x="130" y="22"/><use href="#outlet" x="340" y="22"/><use href="#outlet" x="550" y="22"/>
-            <use href="#outlet" x="22" y="200"/><use href="#outlet" x="22" y="380"/>
-            <!-- top wall stations -->
-            <g id="stn">
-              <rect x="0" y="0" width="170" height="80" rx="10" style="fill:#FDF2D9;stroke:#20293A;stroke-width:3"/>
-              <rect x="22" y="14" width="56" height="44" rx="5" style="fill:#EDEEFE;stroke:#20293A;stroke-width:2.5"/>
-              <rect x="92" y="14" width="56" height="44" rx="5" style="fill:#EDEEFE;stroke:#20293A;stroke-width:2.5"/>
-              <circle cx="50" cy="104" r="16" style="fill:#4757F1;stroke:#20293A;stroke-width:3"/>
-              <circle cx="120" cy="104" r="16" style="fill:#CC4177;stroke:#20293A;stroke-width:3"/>
+            <!-- outlet walls: top and left -->
+            <path d="M22 10 H782" style="stroke:#F4C041;stroke-width:14;stroke-linecap:round"/>
+            <path d="M10 22 V522" style="stroke:#F4C041;stroke-width:14;stroke-linecap:round"/>
+            <!-- taped cords (drawn first, under stations) -->
+            <g style="fill:none;stroke:#20293A;stroke-width:4;stroke-dasharray:9 6">
+              <path d="M165 38 V74"/><path d="M405 38 V74"/><path d="M645 38 V74"/>
+              <path d="M38 300 H74"/><path d="M38 420 H74"/>
             </g>
-            <use href="#stn" x="70" y="60"/><use href="#stn" x="280" y="60"/><use href="#stn" x="490" y="60"/>
-            <!-- left wall stations (rotated) -->
-            <g transform="translate(60,250)"><rect x="0" y="0" width="80" height="150" rx="10" style="fill:#FDF2D9;stroke:#20293A;stroke-width:3"/><rect x="12" y="16" width="56" height="50" rx="5" style="fill:#EDEEFE;stroke:#20293A;stroke-width:2.5"/><rect x="12" y="82" width="56" height="50" rx="5" style="fill:#EDEEFE;stroke:#20293A;stroke-width:2.5"/><circle cx="104" cy="42" r="16" style="fill:#4757F1;stroke:#20293A;stroke-width:3"/><circle cx="104" cy="108" r="16" style="fill:#CC4177;stroke:#20293A;stroke-width:3"/></g>
-            <!-- taped cord paths -->
-            <g style="fill:none;stroke:#20293A;stroke-width:4;stroke-dasharray:10 7">
-              <path d="M141 38 V60"/><path d="M351 38 V60"/><path d="M561 38 V60"/><path d="M38 208 H60 V250"/><path d="M38 388 H60"/>
+            <!-- outlets -->
+            <use href="#d2outlet" x="165" y="30"/><use href="#d2outlet" x="405" y="30"/><use href="#d2outlet" x="645" y="30"/>
+            <use href="#d2outlet" x="30" y="300" transform="rotate(90 30 300)"/><use href="#d2outlet" x="30" y="420" transform="rotate(90 30 420)"/>
+            <!-- top-wall stations -->
+            <use href="#d2stn" x="80" y="74"/><use href="#d2stn" x="320" y="74"/><use href="#d2stn" x="560" y="74"/>
+            <!-- left-wall station (turned) -->
+            <g transform="translate(74,280)">
+              <rect x="0" y="0" width="80" height="170" rx="10" style="fill:#FDF2D9;stroke:#20293A;stroke-width:3"/>
+              <rect x="11" y="20" width="58" height="58" rx="5" style="fill:#EDEEFE;stroke:#20293A;stroke-width:2.5"/>
+              <rect x="11" y="92" width="58" height="58" rx="5" style="fill:#EDEEFE;stroke:#20293A;stroke-width:2.5"/>
+              <circle cx="106" cy="49" r="16" style="fill:#4757F1;stroke:#20293A;stroke-width:3"/>
+              <circle cx="106" cy="121" r="16" style="fill:#CC4177;stroke:#20293A;stroke-width:3"/>
             </g>
-            <!-- filament + poster -->
-            <rect x="560" y="300" width="200" height="110" rx="12" style="fill:#FFFFFF;stroke:#20293A;stroke-width:3"/>
-            <g style="stroke:#20293A;stroke-width:2.5"><circle cx="600" cy="370" r="14" style="fill:#CC4177"/><circle cx="640" cy="370" r="14" style="fill:#4757F1"/><circle cx="680" cy="370" r="14" style="fill:#F4C041"/><circle cx="720" cy="370" r="14" style="fill:#23935F"/></g>
-            <text x="660" y="336" text-anchor="middle" style="font-size:19px;font-weight:800;fill:#20293A">Filament by color</text>
-            <rect x="320" y="440" width="190" height="64" rx="10" style="fill:#CC4177;stroke:#20293A;stroke-width:3"/>
-            <text x="415" y="480" text-anchor="middle" style="font-size:19px;font-weight:800;fill:#FFFFFF">3 safety rules</text>
+            <!-- filament station -->
+            <rect x="560" y="290" width="200" height="110" rx="12" style="fill:#FFFFFF;stroke:#20293A;stroke-width:3"/>
+            <text x="660" y="326" text-anchor="middle" style="font-size:19px;font-weight:800;fill:#20293A">Filament by color</text>
+            <g style="stroke:#20293A;stroke-width:2.5"><circle cx="600" cy="362" r="14" style="fill:#CC4177"/><circle cx="640" cy="362" r="14" style="fill:#4757F1"/><circle cx="680" cy="362" r="14" style="fill:#F4C041"/><circle cx="720" cy="362" r="14" style="fill:#23935F"/></g>
+            <!-- safety poster -->
+            <rect x="290" y="440" width="200" height="64" rx="10" style="fill:#CC4177;stroke:#20293A;stroke-width:3"/>
+            <text x="390" y="480" text-anchor="middle" style="font-size:19px;font-weight:800;fill:#FFFFFF">3 safety rules</text>
             <!-- legend -->
             <g style="font-size:17px;font-weight:700;fill:#20293A">
-              <rect x="560" y="450" width="26" height="12" rx="6" style="fill:#F4C041"/><text x="594" y="461">Outlet walls</text>
-              <line x1="560" y1="490" x2="590" y2="490" style="stroke:#20293A;stroke-width:4;stroke-dasharray:8 5"/><text x="598" y="496">Taped cords</text>
+              <path d="M566 456 H590" style="stroke:#F4C041;stroke-width:12;stroke-linecap:round"/><text x="602" y="462">Outlet walls</text>
+              <path d="M560 494 H592" style="stroke:#20293A;stroke-width:4;stroke-dasharray:8 5"/><text x="602" y="500">Taped cords</text>
             </g>
           </svg>
           <ul class="roomkey compact-only">
@@ -1019,7 +1030,7 @@
             </div>
             <div class="card tint" style="padding:18px 26px"><p style="font-size:26px;font-weight:700">Switch roles every 7–10 minutes</p></div>
           </div>
-          <figure class="photo"><img src="/training/3d-pens-day2/img/edu-hero-2-2.jpg" alt="Older students building a structure together with 3D pens" referrerpolicy="no-referrer" style="object-position:45% 50%"><figcaption>Photo: 3Doodler</figcaption></figure>
+          <figure class="photo"><img src="/training/3d-pens-day2/img/pexels-photo-7417152.jpeg" alt="Two people at a table: one draws up into the air with a corded 3D pen while the other watches and guides" referrerpolicy="no-referrer" style="object-position:40% 50%"><figcaption>Photo: Kampus Production / Pexels</figcaption></figure>
         </div>
       </div>
       <template class="n">The Engineer is also the safety buddy. They call out if the pen is set down tip-first.</template>
@@ -1083,28 +1094,42 @@
     <section class="slide" data-part="p3" data-partname="Part 3 · Grades 3–8 &amp; design challenge">
       <div class="kicker"><span class="num">29</span></div>
       <h2>The design process</h2>
-      <div class="body" style="justify-content:center">
-        <svg class="diagram wide-only" viewBox="0 0 1400 520" role="img" aria-label="Five-step cycle: Ask, Sketch, Build, Test, Improve, with an arrow from Improve back to Ask">
-          <defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" style="fill:#20293A"/></marker></defs>
-          <g style="fill:none;stroke:#20293A;stroke-width:6" marker-end="url(#ah)">
-            <path d="M300 170 L 390 170"/><path d="M590 170 L 680 170"/><path d="M880 170 L 970 170"/>
-            <path d="M1070 245 C 1070 320, 1000 360, 900 380"/>
-            <path d="M580 400 C 300 420, 180 360, 200 260"/>
-          </g>
-          <g style="stroke:#20293A;stroke-width:3">
-            <rect x="108" y="108" width="190" height="130" rx="20" style="fill:#20293A"/><rect x="100" y="100" width="190" height="130" rx="20" style="fill:#4757F1"/>
-            <rect x="398" y="108" width="190" height="130" rx="20" style="fill:#20293A"/><rect x="390" y="100" width="190" height="130" rx="20" style="fill:#FFFFFF"/>
-            <rect x="688" y="108" width="190" height="130" rx="20" style="fill:#20293A"/><rect x="680" y="100" width="190" height="130" rx="20" style="fill:#F4C041"/>
-            <rect x="978" y="108" width="190" height="130" rx="20" style="fill:#20293A"/><rect x="970" y="100" width="190" height="130" rx="20" style="fill:#FFFFFF"/>
-            <rect x="598" y="338" width="300" height="130" rx="20" style="fill:#20293A"/><rect x="590" y="330" width="300" height="130" rx="20" style="fill:#CC4177"/>
-          </g>
-          <g style="font-size:44px;font-weight:900" text-anchor="middle">
-            <text x="195" y="180" style="fill:#FFFFFF">Ask</text><text x="485" y="180" style="fill:#20293A">Sketch</text>
-            <text x="775" y="180" style="fill:#20293A">Build</text><text x="1065" y="180" style="fill:#20293A">Test</text>
-            <text x="740" y="410" style="fill:#FFFFFF">Improve</text>
-          </g>
-        </svg>
-        <ol class="steps compact-only"><li>Ask</li><li>Sketch</li><li>Build</li><li>Test</li><li>Improve, then back to Ask</li></ol>
+      <div class="body" style="justify-content:center;margin-top:20px">
+        <svg class="diagram" viewBox="0 0 1400 600" style="flex:1;min-height:0" role="img" aria-label="A loop of five steps: Ask, Sketch, Build, Test, Improve, then back to Ask">
+          <defs><marker id="loopah" viewBox="0 0 12 12" refX="7" refY="6" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0 L12 6 L0 12 Z" style="fill:#20293A"/></marker></defs>
+          <path d="M888.5 109.5 A430 232 0 0 1 1019.6 162.8" style="fill:none;stroke:#20293A;stroke-width:7;stroke-linecap:round" marker-end="url(#loopah)"/>
+          <path d="M1127.6 342.3 A430 232 0 0 1 1079.7 426.9" style="fill:none;stroke:#20293A;stroke-width:7;stroke-linecap:round" marker-end="url(#loopah)"/>
+          <path d="M804.0 543.1 A430 232 0 0 1 596.0 543.1" style="fill:none;stroke:#20293A;stroke-width:7;stroke-linecap:round" marker-end="url(#loopah)"/>
+          <path d="M320.3 426.9 A430 232 0 0 1 272.4 342.3" style="fill:none;stroke:#20293A;stroke-width:7;stroke-linecap:round" marker-end="url(#loopah)"/>
+          <path d="M380.4 162.8 A430 232 0 0 1 511.5 109.5" style="fill:none;stroke:#20293A;stroke-width:7;stroke-linecap:round" marker-end="url(#loopah)"/>
+          <rect x="574.0" y="39.0" width="270" height="112" rx="22" style="fill:#20293A"/>
+          <rect x="565.0" y="30.0" width="270" height="112" rx="22" style="fill:#4757F1;stroke:#20293A;stroke-width:4"/>
+          <circle cx="607.0" cy="86.0" r="23" style="fill:#FFFFFF;stroke:#20293A;stroke-width:3.5"/>
+          <text x="607.0" y="95.0" text-anchor="middle" style="font-size:26px;font-weight:900;fill:#20293A">1</text>
+          <text x="728.0" y="103.0" text-anchor="middle" style="font-size:50px;font-weight:900;letter-spacing:-1px;fill:#FFFFFF">Ask</text>
+          <rect x="983.0" y="199.3" width="270" height="112" rx="22" style="fill:#20293A"/>
+          <rect x="974.0" y="190.3" width="270" height="112" rx="22" style="fill:#FFFFFF;stroke:#20293A;stroke-width:4"/>
+          <circle cx="1016.0" cy="246.3" r="23" style="fill:#FFFFFF;stroke:#20293A;stroke-width:3.5"/>
+          <text x="1016.0" y="255.3" text-anchor="middle" style="font-size:26px;font-weight:900;fill:#20293A">2</text>
+          <text x="1137.0" y="263.3" text-anchor="middle" style="font-size:50px;font-weight:900;letter-spacing:-1px;fill:#20293A">Sketch</text>
+          <rect x="826.7" y="458.7" width="270" height="112" rx="22" style="fill:#20293A"/>
+          <rect x="817.7" y="449.7" width="270" height="112" rx="22" style="fill:#F4C041;stroke:#20293A;stroke-width:4"/>
+          <circle cx="859.7" cy="505.7" r="23" style="fill:#FFFFFF;stroke:#20293A;stroke-width:3.5"/>
+          <text x="859.7" y="514.7" text-anchor="middle" style="font-size:26px;font-weight:900;fill:#20293A">3</text>
+          <text x="980.7" y="522.7" text-anchor="middle" style="font-size:50px;font-weight:900;letter-spacing:-1px;fill:#20293A">Build</text>
+          <rect x="321.3" y="458.7" width="270" height="112" rx="22" style="fill:#20293A"/>
+          <rect x="312.3" y="449.7" width="270" height="112" rx="22" style="fill:#FFFFFF;stroke:#20293A;stroke-width:4"/>
+          <circle cx="354.3" cy="505.7" r="23" style="fill:#FFFFFF;stroke:#20293A;stroke-width:3.5"/>
+          <text x="354.3" y="514.7" text-anchor="middle" style="font-size:26px;font-weight:900;fill:#20293A">4</text>
+          <text x="475.3" y="522.7" text-anchor="middle" style="font-size:50px;font-weight:900;letter-spacing:-1px;fill:#20293A">Test</text>
+          <rect x="165.0" y="199.3" width="270" height="112" rx="22" style="fill:#20293A"/>
+          <rect x="156.0" y="190.3" width="270" height="112" rx="22" style="fill:#CC4177;stroke:#20293A;stroke-width:4"/>
+          <circle cx="198.0" cy="246.3" r="23" style="fill:#FFFFFF;stroke:#20293A;stroke-width:3.5"/>
+          <text x="198.0" y="255.3" text-anchor="middle" style="font-size:26px;font-weight:900;fill:#20293A">5</text>
+          <text x="319.0" y="263.3" text-anchor="middle" style="font-size:46px;font-weight:900;letter-spacing:-1px;fill:#FFFFFF">Improve</text>
+          <text x="700" y="312" text-anchor="middle" style="font-size:30px;font-weight:800;fill:#4B5567">Every challenge</text>
+          <text x="700" y="352" text-anchor="middle" style="font-size:30px;font-weight:800;fill:#4B5567">follows this loop</text>
+          </svg>
       </div>
       <template class="n">This cycle turns a craft activity into an engineering lesson. Every challenge follows it.</template>
     </section>
