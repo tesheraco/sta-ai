@@ -1,0 +1,1345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D Pens in the Makerspace · Day 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+  :root {
+    --blue: #4757F1;   --blue-t: #EDEEFE;
+    --pink: #CC4177;   --pink-t: #FAECF1;
+    --yellow: #F4C041; --yellow-t: #FDF2D9;
+    --ink: #20293A;
+    --slate: #4B5567;
+    --ground: #F2F5F9;
+    --dot: #CCD5E0;
+    --white: #FFFFFF;
+    --ok: #23935F;
+    --pc: var(--blue); --pc-t: var(--blue-t); --pc-ink: #FFFFFF;
+    --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: #DDE3EC; color: var(--ink); font-family: var(--font); overflow: hidden; }
+  .viewport { position: fixed; inset: 0; overflow: hidden; }
+  .stage {
+    width: 1600px; height: 900px; position: absolute; left: 50%; top: 50%; margin: -450px 0 0 -800px; overflow: hidden;
+    transform-origin: center center;
+    background-color: var(--ground);
+    background-image: radial-gradient(var(--dot) 1.6px, transparent 1.7px);
+    background-size: 30px 30px; background-position: 15px 15px;
+    box-shadow: 0 24px 70px rgba(32,41,58,.25);
+  }
+
+  /* part colors */
+  .p1 { --pc: var(--blue);   --pc-t: var(--blue-t);   --pc-ink: #FFFFFF; }
+  .p2 { --pc: var(--pink);   --pc-t: var(--pink-t);   --pc-ink: #FFFFFF; }
+  .p3 { --pc: var(--yellow); --pc-t: var(--yellow-t); --pc-ink: var(--ink); }
+  .p4 { --pc: var(--blue);   --pc-t: var(--blue-t);   --pc-ink: #FFFFFF; }
+
+  /* chrome */
+  .topbar {
+    position: absolute; top: 0; left: 0; right: 0; height: 92px; z-index: 4;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 64px; background: var(--white); border-bottom: 3px solid var(--ink);
+  }
+  .topbar img { height: 38px; width: auto; display: block; }
+  .partchip {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-weight: 700; font-size: 20px; color: var(--ink);
+    background: var(--pc-t); border: 3px solid var(--ink); border-radius: 999px;
+    padding: 7px 20px 7px 12px;
+  }
+  .partchip i { width: 22px; height: 22px; border-radius: 50%; background: var(--pc); border: 3px solid var(--ink); display: block; }
+  .foot {
+    position: absolute; left: 64px; right: 64px; bottom: 26px; z-index: 4;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 17px; font-weight: 600; color: var(--slate); letter-spacing: .01em;
+  }
+  .foot b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .progress { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: #DFE5EE; z-index: 4; border-top: 3px solid var(--ink); }
+  .progress span { display: block; height: 100%; width: 0; background: var(--pc); transition: width .35s ease, background .35s ease; }
+
+  /* slides */
+  .slide {
+    position: absolute; inset: 0; z-index: 2;
+    padding: 128px 100px 86px;
+    display: flex; flex-direction: column;
+    opacity: 0; visibility: hidden; transform: translateY(14px);
+    transition: opacity .3s ease, transform .3s ease;
+  }
+  .slide.active { opacity: 1; visibility: visible; transform: none; }
+  .kicker { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; flex-wrap: wrap; }
+  .num {
+    font-weight: 800; font-size: 17px; letter-spacing: .08em; text-transform: uppercase; color: var(--slate);
+  }
+  h1, h2 { margin: 0; font-weight: 800; letter-spacing: -0.035em; line-height: 1; text-wrap: balance; color: var(--ink); }
+  h1 { font-size: 104px; letter-spacing: -0.045em; line-height: .95; }
+  h2 { font-size: 66px; }
+  h3 { margin: 0; font-weight: 800; font-size: 32px; letter-spacing: -0.02em; line-height: 1.1; }
+  p { margin: 0; }
+  .hl { background: linear-gradient(transparent 58%, var(--pc-t) 58%, var(--pc-t) 92%, transparent 92%); padding: 0 4px; }
+  .hl-y { background: linear-gradient(transparent 58%, var(--yellow) 58%, var(--yellow) 92%, transparent 92%); padding: 0 4px; }
+  .body { flex: 1; min-height: 0; margin-top: 36px; display: flex; flex-direction: column; }
+  .lead { font-size: 30px; line-height: 1.4; color: var(--slate); max-width: 34ch; }
+
+  /* badges */
+  .badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-weight: 800; font-size: 17px; letter-spacing: .07em; text-transform: uppercase;
+    border: 3px solid var(--ink); border-radius: 999px; padding: 6px 16px 6px 12px;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .badge.live { background: var(--pink); color: #fff; }
+  .badge.live i { width: 14px; height: 14px; border-radius: 50%; background: #fff; display: block; animation: blink 1.4s ease-in-out infinite; }
+  .badge.dowm { background: var(--yellow); color: var(--ink); }
+  .badge.dowm svg { width: 20px; height: 20px; display: block; }
+  .badge.hands { background: var(--white); color: var(--ink); }
+  @keyframes blink { 50% { opacity: .25; } }
+
+  /* cards & photos */
+  .card {
+    background: var(--white); border: 3px solid var(--ink); border-radius: 18px;
+    box-shadow: 8px 8px 0 var(--ink); padding: 28px 30px;
+  }
+  .card.tint { background: var(--pc-t); }
+  .photo {
+    position: relative; margin: 0;
+    background: var(--white); border: 3px solid var(--ink); border-radius: 18px;
+    box-shadow: 8px 8px 0 var(--ink); overflow: hidden;
+  }
+  .photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .photo figcaption {
+    position: absolute; right: 10px; bottom: 10px;
+    font-size: 13px; font-weight: 600; color: var(--ink);
+    background: rgba(255,255,255,.88); border-radius: 6px; padding: 3px 8px;
+  }
+  .photo .tag {
+    position: absolute; left: 14px; top: 14px;
+    font-weight: 800; font-size: 18px; background: var(--white); color: var(--ink);
+    border: 3px solid var(--ink); border-radius: 999px; padding: 4px 14px;
+  }
+  .photo.broken { display: grid; place-items: center; background: var(--pc-t); }
+  .photo.broken::after { content: attr(data-alt); font-weight: 700; font-size: 22px; color: var(--slate); padding: 24px; text-align: center; }
+  .photo.broken img { display: none; }
+
+  /* layouts */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: stretch; flex: 1; min-height: 0; }
+  .split.wide-l { grid-template-columns: 1.15fr .85fr; }
+  .split.wide-r { grid-template-columns: .9fr 1.1fr; }
+  .split > .photo { min-height: 0; }
+  .stack { display: flex; flex-direction: column; gap: 22px; justify-content: center; min-height: 0; }
+
+  /* lists */
+  ul.ticks, ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  ul.ticks li {
+    position: relative; padding-left: 50px; font-size: 30px; line-height: 1.3; font-weight: 500;
+  }
+  ul.ticks li::before {
+    content: ""; position: absolute; left: 0; top: .12em; width: 32px; height: 32px;
+    border-radius: 9px; border: 3px solid var(--ink); background: var(--pc);
+  }
+  ul.ticks li::after {
+    content: ""; position: absolute; left: 11px; top: calc(.12em + 6px); width: 8px; height: 14px;
+    border: solid var(--pc-ink); border-width: 0 3.5px 3.5px 0; transform: rotate(45deg);
+  }
+  ul.ticks.dots li::after { display: none; }
+  ul.ticks.dots li::before { width: 18px; height: 18px; top: .42em; left: 8px; border-radius: 50%; }
+  ul.ticks.sm li { font-size: 26px; padding-left: 46px; }
+  ol.steps { counter-reset: st; gap: 18px; }
+  ol.steps li {
+    counter-increment: st; display: grid; grid-template-columns: 64px 1fr; gap: 22px; align-items: center;
+    font-size: 32px; line-height: 1.25; font-weight: 600;
+  }
+  ol.steps li::before {
+    content: counter(st); width: 64px; height: 64px; border-radius: 50%;
+    display: grid; place-items: center; font-weight: 900; font-size: 32px;
+    background: var(--pc); color: var(--pc-ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+  }
+  ol.steps.big li { font-size: 44px; grid-template-columns: 92px 1fr; gap: 30px; }
+  ol.steps.big li::before { width: 92px; height: 92px; font-size: 46px; }
+  ol.steps.sm li { font-size: 28px; grid-template-columns: 54px 1fr; }
+  ol.steps.sm li::before { width: 54px; height: 54px; font-size: 26px; }
+  .muted { color: var(--slate); font-weight: 500; }
+
+  /* tables */
+  .tablecard { padding: 0; overflow: hidden; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 28px; }
+  .t th { text-align: left; font-size: 18px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: var(--pc); color: var(--pc-ink); padding: 18px 28px; border-bottom: 3px solid var(--ink); }
+  .t td { padding: 20px 28px; border-top: 2px solid #D7DEE8; vertical-align: top; line-height: 1.3; }
+  .t tr:first-child td { border-top: 0; }
+  .t td:first-child { font-weight: 700; width: 42%; }
+  .t td.say { font-weight: 600; color: var(--ink); }
+  .t td.say::before { content: "\201C"; } .t td.say::after { content: "\201D"; }
+
+  /* collage */
+  .collage { display: grid; gap: 26px; flex: 1; min-height: 0; }
+  .collage.c3 { grid-template-columns: repeat(3, 1fr); }
+  .collage.c4 { grid-template-columns: repeat(4, 1fr); }
+  .collage .photo { min-height: 0; }
+
+  /* timeline (agenda) */
+  .agenda { display: grid; gap: 12px; }
+  .ag {
+    display: grid; grid-template-columns: 110px 1fr auto; align-items: center; gap: 20px;
+    background: var(--white); border: 3px solid var(--ink); border-radius: 14px; padding: 12px 22px;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .ag time { font-weight: 900; font-size: 26px; font-variant-numeric: tabular-nums; }
+  .ag span { font-size: 27px; font-weight: 600; }
+  .ag em { font-style: normal; font-size: 15px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; border: 2.5px solid var(--ink); border-radius: 999px; padding: 3px 12px; }
+  .ag.a1 em { background: var(--blue); color: #fff; }
+  .ag.a2 em { background: var(--pink); color: #fff; }
+  .ag.a3 em { background: var(--yellow); }
+  .ag.a4 em { background: var(--blue-t); }
+
+  /* big statement */
+  .statement { font-size: 120px; font-weight: 900; letter-spacing: -0.05em; line-height: .95; }
+  .bubble {
+    align-self: flex-start; background: var(--yellow); border: 3px solid var(--ink); border-radius: 22px;
+    box-shadow: 8px 8px 0 var(--ink); padding: 26px 40px; font-weight: 900; font-size: 64px; letter-spacing: -0.03em;
+  }
+
+  /* role cards */
+  .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .role h3 { margin-bottom: 10px; }
+  .role p { font-size: 25px; line-height: 1.35; color: var(--slate); }
+  .role .who { display: inline-block; font-weight: 800; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; background: var(--pc); color: var(--pc-ink); border: 2.5px solid var(--ink); border-radius: 999px; padding: 3px 12px; margin-bottom: 14px; }
+
+  /* lesson flow */
+  .flow { display: grid; gap: 12px; }
+  .fl { display: grid; grid-template-columns: 52px 1fr auto; gap: 18px; align-items: center; background: var(--white); border: 3px solid var(--ink); border-radius: 14px; padding: 12px 18px; box-shadow: 5px 5px 0 var(--ink); }
+  .fl b { width: 52px; height: 52px; border-radius: 50%; background: var(--pc); border: 3px solid var(--ink); display: grid; place-items: center; font-weight: 900; font-size: 24px; color: var(--pc-ink); }
+  .fl span { font-size: 27px; font-weight: 700; }
+  .fl small { font-size: 22px; font-weight: 700; color: var(--slate); font-variant-numeric: tabular-nums; }
+
+  /* questions */
+  .qs { display: grid; gap: 22px; }
+  .q { display: grid; grid-template-columns: 70px 1fr; gap: 24px; align-items: center; font-size: 40px; font-weight: 700; letter-spacing: -0.02em; }
+  .q i { width: 70px; height: 70px; border-radius: 18px; background: var(--pc); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 36px; color: var(--pc-ink); }
+
+  .diagram { display: block; width: 100%; height: auto; }
+  .diagram text { font-family: var(--font); }
+
+  /* doodle squiggle */
+  .squiggle { position: absolute; pointer-events: none; z-index: 1; }
+
+  /* title */
+  .title-grid { flex: 1; display: grid; grid-template-columns: 1.08fr .92fr; gap: 60px; align-items: center; }
+  .daypill { display: inline-flex; align-items: center; gap: 12px; font-weight: 800; font-size: 22px; background: var(--white); border: 3px solid var(--ink); border-radius: 999px; padding: 8px 20px; box-shadow: 4px 4px 0 var(--ink); }
+  .daypill b { background: var(--blue); color: #fff; border-radius: 999px; padding: 2px 12px; }
+
+  /* notes overlay */
+  .notes {
+    position: absolute; left: 64px; right: 64px; bottom: 64px; z-index: 6;
+    background: #FFFBEA; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 6px 6px 0 var(--ink);
+    padding: 20px 26px; font-size: 23px; line-height: 1.45; color: var(--ink);
+  }
+  .notes strong { display: block; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--pink); margin-bottom: 6px; }
+
+  .controls { position: fixed; left: 0; bottom: 0; z-index: 10; display: flex; gap: 8px; padding: 14px; opacity: 0; transition: opacity .2s; }
+  .controls:hover, .controls:focus-within { opacity: 1; }
+  .controls button { font: 700 13px var(--font); background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 8px; padding: 7px 11px; cursor: pointer; }
+  .controls button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .slide, .progress span { transition: none; } .badge.live i { animation: none; } }
+  /* ===== Day 2 additions ===== */
+  .t.t3 td:first-child { width: 20%; }
+  .t.t3 th:first-child { background: var(--pc-t); }
+  .t td.hot span { display:inline-block; background: var(--pink); color:#fff; font-weight:900; border:2.5px solid var(--ink); border-radius:999px; padding:0 14px; }
+  .t.unit td:first-child { width: 16%; font-weight: 900; font-size: 30px; }
+  .t.compact td { padding: 16px 28px; font-size: 26px; }
+  .rules3 { display:grid; grid-template-columns: repeat(3,1fr); gap: 30px; }
+  .rule { display:flex; flex-direction:column; gap:16px; padding: 30px 30px 34px; }
+  .rule svg { width: 150px; height: 112px; }
+  .rule b { width: 56px; height: 56px; border-radius: 50%; background: var(--pc); color: var(--pc-ink); border: 3px solid var(--ink); display:grid; place-items:center; font-weight:900; font-size:28px; }
+  .rule p { font-size: 30px; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
+  .bignum { font-size: 110px; font-weight: 900; letter-spacing: -0.05em; line-height: 1; }
+  .cap { font-size: 28px; font-weight: 700; margin-top: 18px; line-height: 1.25; }
+  .dot { display:inline-block; width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--ink); vertical-align: -2px; margin: 0 8px 0 4px; }
+  .dot.red { background: #E5484D; } .dot.green { background: #3DBE6E; }
+  .rung { padding: 18px; display:flex; flex-direction:column; justify-content:space-between; }
+  .rung svg { width: 110px; height: 46px; }
+  .parts6 { display:grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+  .parts6 span { display:flex; align-items:center; gap: 12px; background: var(--white); border: 3px solid var(--ink); border-radius: 12px; padding: 10px 16px; font-size: 22px; font-weight: 700; box-shadow: 4px 4px 0 var(--ink); }
+  .parts6 b { flex:none; width: 36px; height: 36px; border-radius: 50%; background: var(--pc); color: var(--pc-ink); border: 2.5px solid var(--ink); display:grid; place-items:center; font-weight:900; font-size:18px; }
+  /* pen license */
+  .license { background: var(--white); border: 3px solid var(--ink); border-radius: 22px; box-shadow: 10px 10px 0 var(--ink); overflow: hidden; transform: rotate(-1.5deg); }
+  .lic-head { display:flex; justify-content:space-between; align-items:baseline; background: var(--blue); color:#fff; padding: 18px 28px; border-bottom: 3px solid var(--ink); font-weight: 900; font-size: 40px; letter-spacing: -0.02em; text-transform: uppercase; }
+  .lic-sub { font-size: 16px; font-weight: 800; letter-spacing: .1em; }
+  .lic-body { display:grid; grid-template-columns: 170px 1fr; gap: 26px; padding: 26px 28px 30px; }
+  .lic-photo { border: 3px solid var(--ink); border-radius: 14px; background: var(--ground); height: 200px; display:grid; place-items:end center; overflow:hidden; }
+  .lic-photo svg { width: 100%; }
+  .lic-fields { display:flex; flex-direction:column; gap: 16px; }
+  .lic-line { display:flex; align-items:flex-end; gap: 12px; }
+  .lic-line small { font-size: 15px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--slate); white-space: nowrap; }
+  .lic-line span { flex:1; border-bottom: 3px solid var(--ink); height: 26px; }
+  .lic-checks { display:grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+  .lic-checks div { display:flex; align-items:center; gap: 10px; font-size: 20px; font-weight: 700; }
+  .lic-checks i { flex:none; width: 26px; height: 26px; border: 3px solid var(--ink); border-radius: 6px; background: var(--yellow-t); }
+  /* shutdown card */
+  .shutcard { align-self:center; width: 900px; background: var(--white); border: 3px solid var(--ink); border-radius: 20px; box-shadow: 10px 10px 0 var(--ink); overflow:hidden; }
+  .shut-head { display:flex; justify-content:space-between; align-items:center; background: var(--yellow); padding: 16px 28px; border-bottom: 3px solid var(--ink); font-weight: 900; font-size: 32px; }
+  .shut-head span { font-size: 16px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .shutcard ol { list-style:none; margin:0; padding: 10px 28px 14px; counter-reset: sd; }
+  .shutcard li { counter-increment: sd; display:grid; grid-template-columns: 40px 40px 1fr; align-items:center; gap: 14px; padding: 11px 0; border-bottom: 2px dashed #CCD5E0; font-size: 27px; font-weight: 600; }
+  .shutcard li:last-child { border-bottom: 0; }
+  .shutcard li::before { content: counter(sd); font-weight: 900; font-size: 26px; color: var(--slate); grid-column: 1; grid-row: 1; }
+  .shutcard li i { grid-column: 2; grid-row: 1; width: 32px; height: 32px; border: 3px solid var(--ink); border-radius: 7px; }
+  /* timer bar */
+  .timebar { display:flex; border: 3px solid var(--ink); border-radius: 18px; overflow:hidden; box-shadow: 8px 8px 0 var(--ink); height: 300px; }
+  .timebar div { display:flex; flex-direction:column; justify-content:flex-end; gap: 8px; padding: 20px 18px; border-right: 3px solid var(--ink); min-width: 0; }
+  .timebar div:last-child { border-right: 0; }
+  .timebar b { font-size: 40px; font-weight: 900; letter-spacing: -0.03em; white-space: nowrap; }
+  .timebar span { font-size: 22px; font-weight: 700; line-height: 1.2; }
+  .compact-only { display: none; }
+  @media (hover: none) { .controls { opacity: 1; } }
+
+  /* phones, small windows and heavy browser zoom: normal-flow slides with a nav bar.
+     Keep this query in sync with `compact` in the script. */
+  @media (max-width: 820px), (max-height: 500px) {
+    .compact-only { display: block; }
+    .wide-only { display: none !important; }
+    .viewport { bottom: calc(64px + env(safe-area-inset-bottom)); }
+    .stage { inset: 0; width: 100%; height: 100%; margin: 0; box-shadow: none; transform: none !important; touch-action: pan-y pinch-zoom; }
+    .topbar { height: 56px; padding: 0 16px; gap: 12px; }
+    .topbar img { height: 22px; }
+    .partchip { font-size: 12px; gap: 6px; padding: 3px 10px 3px 6px; border-width: 2px; min-width: 0; }
+    .partchip i { width: 12px; height: 12px; border-width: 2px; flex: none; }
+    #partname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .foot { display: none; }
+    .progress { height: 6px; border-top-width: 2px; }
+
+    .slide { inset: 56px 0 6px; padding: 20px 20px 28px; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .slide > * { flex: none; }
+    .kicker { gap: 8px; margin-bottom: 10px; }
+    .num { font-size: 13px; }
+    h1 { font-size: 46px; }
+    h2 { font-size: 34px; }
+    h3 { font-size: 21px; }
+    .lead { font-size: 19px; }
+    .body { flex: none; min-height: 0; margin-top: 20px; justify-content: flex-start !important; }
+    .badge { font-size: 12px !important; border-width: 2px; padding: 4px 10px; }
+    .daypill { font-size: 13px; padding: 5px 12px; border-width: 2px; gap: 8px; }
+    .daypill b { white-space: nowrap; }
+    .squiggle { display: none; }
+
+    .split, .title-grid, .roles, .slide [style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; gap: 22px !important; }
+    .split, .title-grid, .collage { flex: none; }
+    .stack { gap: 16px !important; }
+    .slide .ladder, .slide .duo { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 14px !important; }
+    .ladder .card { height: auto !important; min-height: 136px; gap: 8px; }
+    .ladder svg { max-width: 100%; }
+    ul.roomkey { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 15px; font-weight: 700; }
+    .roomkey i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border: 2px solid var(--ink); border-radius: 50%; }
+    .card { padding: 16px 18px !important; box-shadow: 5px 5px 0 var(--ink); }
+    .card p, .role p, .slide p[style*="font-size"]:not(.lead) { font-size: 18px !important; }
+
+    .photo, .slide .photo[style] { height: auto !important; aspect-ratio: 4 / 3; box-shadow: 5px 5px 0 var(--ink); }
+    .photo img { position: absolute; inset: 0; }
+    .photo.broken::after { font-size: 16px; }
+    .photo figcaption { font-size: 11px; }
+    .photo .tag { font-size: 13px; left: 8px; top: 8px; padding: 2px 10px; border-width: 2px; }
+    .collage { gap: 16px; }
+    .collage.c3 { grid-template-columns: minmax(0, 1fr); }
+    .collage.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    ul.ticks li, ul.ticks.sm li { font-size: 19px; padding-left: 38px; }
+    ul.ticks li::before { width: 24px; height: 24px; border-width: 2px; border-radius: 7px; top: 0; }
+    ul.ticks li::after { left: 8px; top: 4px; width: 7px; height: 12px; border-width: 0 3px 3px 0; }
+    ul.ticks.dots li::before { width: 14px; height: 14px; top: .35em; left: 4px; }
+    ol.steps li, ol.steps.big li, ol.steps.sm li { font-size: 20px; grid-template-columns: 42px 1fr; gap: 14px; }
+    ol.steps li::before, ol.steps.big li::before, ol.steps.sm li::before { width: 42px; height: 42px; font-size: 20px; border-width: 2px; box-shadow: 3px 3px 0 var(--ink); }
+
+    table.t { font-size: 17px; }
+    .t th { font-size: 12px; padding: 10px 14px; }
+    .t td { padding: 12px 14px; }
+    .tablecard { padding: 0 !important; }
+    .ag { grid-template-columns: 46px 1fr auto; gap: 10px; padding: 10px 12px; box-shadow: 4px 4px 0 var(--ink); }
+    .ag time, .ag span { font-size: 16px; }
+    .ag em { font-size: 11px; letter-spacing: 0; padding: 2px 8px; white-space: nowrap; }
+    .fl { grid-template-columns: 36px 1fr auto; gap: 12px; padding: 10px 12px; box-shadow: 4px 4px 0 var(--ink); }
+    .fl b { width: 36px; height: 36px; font-size: 17px; }
+    .fl span { font-size: 17px; } .fl small { font-size: 14px; white-space: nowrap; }
+    .q { font-size: 22px; grid-template-columns: 46px 1fr; gap: 14px; }
+    .q i { width: 46px; height: 46px; font-size: 24px; border-radius: 12px; }
+    .statement { font-size: 54px; }
+    .bubble { font-size: 25px !important; padding: 14px 18px; border-radius: 16px; box-shadow: 5px 5px 0 var(--ink); }
+    .body > .bubble { margin-top: 24px; }
+
+    .notes { left: 12px; right: 12px; bottom: 18px; max-height: 45%; overflow-y: auto; padding: 14px 16px; font-size: 16px; }
+    .controls { right: 0; opacity: 1; height: calc(64px + env(safe-area-inset-bottom)); padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: #fff; border-top: 2px solid var(--ink); align-items: stretch; }
+    .controls button { flex: 1 1 auto; font-size: 15px; min-width: 0; padding: 7px 8px; white-space: nowrap; }
+    .controls .pager-m { align-self: center; flex: none; min-width: 54px; text-align: center; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    #notesBtn .wide-only { display: none; }
+    #nextBtn { background: var(--blue); color: #fff; }
+    #prevBtn { order: 1; } .pager-m { order: 2; } #nextBtn { order: 4; } #notesBtn { order: 3; }
+    #popBtn, #fsBtn { display: none; }
+    #notesBtn[aria-pressed="true"] { background: var(--yellow); }
+  }
+  @media (max-height: 500px) and (min-width: 600px) {
+    .split, .title-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; align-items: start !important; }
+    .slide .ladder { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    .collage.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .collage.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+
+  /* Day 2 components in the compact layout */
+  @media (max-width: 820px), (max-height: 500px) {
+    .rules3 { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .rule { flex-direction: row; align-items: center; gap: 14px; padding: 14px 16px !important; }
+    .rule svg { width: 72px; height: 54px; flex: none; }
+    .rule b { width: 36px; height: 36px; font-size: 18px; flex: none; }
+    .rule p { font-size: 18px !important; }
+    .bignum { font-size: 56px; }
+    .cap { font-size: 18px; margin-top: 8px; }
+    .dot { width: 16px; height: 16px; border-width: 2px; }
+    .parts6 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .parts6 span { font-size: 15px; padding: 8px 10px; gap: 8px; box-shadow: 3px 3px 0 var(--ink); }
+    .parts6 b { width: 28px; height: 28px; font-size: 14px; }
+    .license { transform: none; box-shadow: 5px 5px 0 var(--ink); border-radius: 16px; }
+    .lic-head { font-size: 22px; padding: 12px 16px; flex-wrap: wrap; gap: 4px 12px; }
+    .lic-sub { font-size: 11px; }
+    .lic-body { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; padding: 16px; }
+    .lic-photo { height: 104px; border-width: 2px; }
+    .lic-fields { gap: 12px; }
+    .lic-line small { font-size: 11px; }
+    .lic-line span { height: 18px; border-bottom-width: 2px; }
+    .lic-checks { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .lic-checks div { font-size: 15px; }
+    .lic-checks i { width: 20px; height: 20px; border-width: 2px; }
+    .shutcard { width: 100%; align-self: stretch; box-shadow: 5px 5px 0 var(--ink); }
+    .shut-head { font-size: 20px; padding: 12px 16px; gap: 10px; }
+    .shut-head span { font-size: 11px; }
+    .shutcard ol { padding: 6px 16px 10px; }
+    .shutcard li { grid-template-columns: 22px 26px 1fr; gap: 10px; font-size: 17px; padding: 9px 0; }
+    .shutcard li::before { font-size: 17px; }
+    .shutcard li i { width: 24px; height: 24px; border-width: 2px; }
+    .timebar { flex-direction: column; height: auto; box-shadow: 5px 5px 0 var(--ink); }
+    .timebar div { flex: none !important; width: auto !important; border-right: 0; border-bottom: 3px solid var(--ink); padding: 12px 16px; gap: 4px; }
+    .timebar div:last-child { border-bottom: 0; }
+    .timebar b { font-size: 22px; }
+    .timebar span { font-size: 16px; }
+    .t.unit td:first-child { font-size: 18px; width: 22%; }
+    .t.compact td { padding: 12px 14px; font-size: 17px; }
+    .t.t3 td:first-child { width: 26%; }
+    .slide [style*="grid-template-rows"] { grid-template-rows: none !important; }
+    .slide ul.ticks li[style*="font-size"] { font-size: 20px !important; }
+    .stack > svg[style*="width"] { width: 100% !important; max-width: 340px; }
+    .slide .diagram.compact-only + .diagram.compact-only { margin-top: 10px; }
+    .roomkey .wall { border-radius: 2px; height: 6px; width: 18px; background: var(--yellow); }
+    .roomkey .cord { border-radius: 0; height: 0; width: 18px; border-width: 2px 0 0; border-style: dashed; }
+  }
+  @media (max-width: 360px) {
+    table.t.t3 { font-size: 14px; }
+    .t.t3 th, .t.t3 td { padding-left: 8px; padding-right: 8px; }
+    .t.t3 th { font-size: 10px; letter-spacing: .04em; }
+  }
+</style>
+</head>
+<body>
+<div class="viewport">
+  <div class="stage p1" id="stage">
+    <header class="topbar">
+      <img src="data:image/png;base64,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" alt="STEM Teacher Academy">
+      <span class="partchip" id="partchip"><i></i><span id="partname">Part 1 · Welcome, recap &amp; safety</span></span>
+    </header>
+
+    <!-- ================= PART 1 ================= -->
+
+    <section class="slide active" data-part="p1" data-partname="Part 1 · Welcome, recap &amp; safety">
+      <svg class="squiggle" style="left:-20px;bottom:40px;width:900px;height:200px" viewBox="0 0 900 200" aria-hidden="true">
+        <path d="M0 150 C 90 150, 120 60, 200 70 S 280 170, 360 140 S 430 30, 520 60 S 600 170, 690 120 S 800 60, 900 90" style="fill:none;stroke:#20293A;stroke-width:20;stroke-linecap:round"/>
+        <path d="M0 150 C 90 150, 120 60, 200 70 S 280 170, 360 140 S 430 30, 520 60 S 600 170, 690 120 S 800 60, 900 90" style="fill:none;stroke:#CC4177;stroke-width:12;stroke-linecap:round"/>
+      </svg>
+      <div class="title-grid">
+        <div style="position:relative;z-index:2">
+          <span class="daypill"><b style="background:var(--pink)">Day 2</b> Grades 3–8 · SCRIB3D P1</span>
+          <h1 style="margin-top:30px">3D Pens in the <span class="hl-y">Makerspace</span></h1>
+          <p class="lead" style="margin-top:26px">Hands-on training for after-school and summer staff.</p>
+        </div>
+        <figure class="photo" style="height:560px;z-index:2">
+          <img src="/training/3d-pens-day2/img/amazon-71odosjdkbl.jpg" alt="The SCRIB3D P1 pen with freehand 3D creations" referrerpolicy="no-referrer" style="object-fit:contain;background:#fff">
+          <figcaption>Photo: SCRIB3D</figcaption>
+        </figure>
+      </div>
+      <template class="n">Welcome back. Ask everyone <b>NOT</b> to plug in their pen yet; they'll do that after the safety section.</template>
+    </section>
+
+    <section class="slide" data-part="p1" data-partname="Part 1 · Welcome, recap &amp; safety">
+      <div class="kicker"><span class="num">02</span></div>
+      <h2>Today's plan</h2>
+      <div class="body">
+        <div class="agenda">
+          <div class="ag a1"><time>0:00</time><span>Recap and what's different</span><em>Part 1</em></div>
+          <div class="ag a1"><time>0:10</time><span>Safety first</span><em>Part 1</em></div>
+          <div class="ag a2"><time>0:30</time><span>Mastering the P1</span><em>Part 2</em></div>
+          <div class="ag a3"><time>1:00</time><span>Running it with grades 3–8</span><em>Part 3</em></div>
+          <div class="ag a3"><time>1:15</time><span>Design challenge</span><em>Part 3</em></div>
+          <div class="ag a4"><time>1:45</time><span>Pens in the makerspace</span><em>Part 4</em></div>
+          <div class="ag a4"><time>1:55</time><span>Wrap-up</span><em>Part 4</em></div>
+        </div>
+      </div>
+      <template class="n">Today's pen is more powerful and has a hot tip, which is why safety comes first.</template>
+    </section>
+
+    <section class="slide" data-part="p1" data-partname="Part 1 · Welcome, recap &amp; safety">
+      <div class="kicker"><span class="num">03</span></div>
+      <h2>Day 1 recap</h2>
+      <div class="body">
+        <div class="split wide-l">
+          <div class="stack">
+            <ul class="ticks">
+              <li>Plastic goes in, gets warmed, comes out, hardens</li>
+              <li>Climb the skill ladder in order</li>
+              <li>Pairs, roles, short bursts, one attention signal</li>
+            </ul>
+          </div>
+          <figure class="photo"><img src="/training/3d-pens-day2/img/butterfly1.jpg" alt="The Day 1 butterfly project" referrerpolicy="no-referrer"><span class="tag">Day 1 butterfly</span><figcaption>Photo: 3Doodler</figcaption></figure>
+        </div>
+      </div>
+      <template class="n">Ask: <b>"Did anyone try anything since Day 1?"</b> Spend no more than 3 minutes here.</template>
+    </section>
+
+    <section class="slide" data-part="p1" data-partname="Part 1 · Welcome, recap &amp; safety">
+      <div class="kicker"><span class="num">04</span></div>
+      <h2>What's different about the P1</h2>
+      <div class="body">
+        <div class="split" style="grid-template-columns:1.35fr .65fr;gap:40px">
+          <div class="card tablecard">
+            <table class="t t3">
+              <thead><tr><th></th><th>Start+ (Day 1)</th><th>SCRIB3D P1 (today)</th></tr></thead>
+              <tbody>
+                <tr><td>Tip</td><td>Cool to touch</td><td class="hot"><span>Hot</span></td></tr>
+                <tr><td>Power</td><td>Battery</td><td>Plugs into the wall</td></tr>
+                <tr><td>Plastic</td><td>Start+ strands</td><td>PLA filament, 1.75 mm</td></tr>
+                <tr><td>Controls</td><td>One button</td><td>Temperature and speed controls</td></tr>
+                <tr><td>Best for</td><td>K–2</td><td>Grades 3–8</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="display:grid;grid-template-rows:1fr 1fr;gap:24px;min-height:0">
+            <figure class="photo"><img src="/training/3d-pens-day2/img/3doodler-lifestyle-1040.jpg" alt="The Start+ pen" referrerpolicy="no-referrer" style="object-position:50% 40%"><span class="tag">Start+</span></figure>
+            <figure class="photo"><img src="/training/3d-pens-day2/img/amazon-61wsfk6lfql.jpg" alt="The SCRIB3D P1 pen" referrerpolicy="no-referrer" style="object-fit:contain;background:#fff"><span class="tag">SCRIB3D P1</span></figure>
+          </div>
+        </div>
+      </div>
+      <template class="n">The hot tip is the big change. Everything in the next section is about managing it.</template>
+    </section>
+
+    <section class="slide" data-part="p1" data-partname="Part 1 · Welcome, recap &amp; safety">
+      <div class="kicker"><span class="num">05</span></div>
+      <h2>Check your setup</h2>
+      <div class="body">
+        <div class="split wide-r">
+          <div class="stack">
+            <ul class="ticks sm">
+              <li>P1 pen and power adapter <b>(not plugged in yet)</b></li>
+              <li>PLA filament</li>
+              <li>Clear 3D pen mat</li>
+              <li>Flush cutters</li>
+              <li>Painter's tape</li>
+              <li>A clear table next to an outlet</li>
+            </ul>
+          </div>
+          <figure class="photo"><img src="/training/3d-pens-day2/img/amazon-61srsxenl7l.jpg" alt="The P1 kit: pen, power adapter, PLA filament and guide" referrerpolicy="no-referrer" style="object-fit:contain;background:#fff"><figcaption>Photo: SCRIB3D</figcaption></figure>
+        </div>
+      </div>
+      <template class="n">Have trainees tilt their cameras and show their tables.</template>
+    </section>
+
+    <section class="slide" data-part="p1" data-partname="Part 1 · Welcome, recap &amp; safety">
+      <div class="kicker"><span class="num">06</span><span class="badge live" style="animation:none"><i></i>Safety</span></div>
+      <h2>The tip gets <span style="color:var(--pink)">HOT</span></h2>
+      <div class="body">
+        <div class="split wide-l" style="align-items:center">
+          <div class="stack" style="gap:30px">
+            <ul class="ticks dots">
+              <li>In PLA mode, the tip heats to <b>160–210°C (320–410°F)</b></li>
+              <li>That's hotter than boiling water</li>
+              <li>It stays hot for a while after you unplug it</li>
+            </ul>
+            <svg class="diagram" viewBox="0 0 820 170" role="img" aria-label="Temperature scale from 0 to 220 degrees Celsius: boiling water at 100, the P1 tip in PLA mode from 160 to 210">
+              <rect x="20" y="60" width="760" height="40" rx="20" style="fill:#FFFFFF;stroke:#20293A;stroke-width:3"/>
+              <!-- scale: x = 20 + t/220*760 -->
+              <rect x="572.7" y="60" width="172.7" height="40" style="fill:#CC4177;stroke:#20293A;stroke-width:3"/>
+              <line x1="365.5" y1="48" x2="365.5" y2="112" style="stroke:#4757F1;stroke-width:6"/>
+              <g style="font-size:20px;font-weight:700;fill:#4B5567" text-anchor="middle">
+                <text x="20" y="140">0°C</text><text x="365.5" y="140">100°C</text><text x="780" y="140">220°C</text>
+              </g>
+              <text x="365.5" y="36" text-anchor="middle" style="font-size:21px;font-weight:800;fill:#4757F1">Boiling water</text>
+              <text x="659" y="36" text-anchor="middle" style="font-size:21px;font-weight:800;fill:#CC4177">P1 tip: 160–210°C</text>
+            </svg>
+          </div>
+          <figure class="photo" style="height:100%"><img src="/training/3d-pens-day2/img/amazon-aplus-44792e8b.jpg" alt="Close-up of the P1 nozzle" referrerpolicy="no-referrer" style="object-position:15% 84%;transform:scale(2.5);transform-origin:15% 84%"><span class="tag" style="background:var(--pink);color:#fff;font-size:26px;left:auto;right:18px;top:18px">HOT</span><figcaption>Image: SCRIB3D</figcaption></figure>
+        </div>
+      </div>
+      <template class="n">Say it plainly. Kids in grades 3–8 respect clear, honest safety rules.</template>
+    </section>
+
+    <section class="slide" data-part="p1" data-partname="Part 1 · Welcome, recap &amp; safety">
+      <div class="kicker"><span class="num">07</span><span class="badge hands">Poster for every classroom</span></div>
+      <h2>Three safety rules</h2>
+      <div class="body" style="justify-content:center">
+        <div class="rules3">
+          <div class="card rule">
+            <svg viewBox="0 0 160 120" aria-hidden="true"><path d="M30 92 L104 30 L124 50 L50 112 Z" style="fill:#EDEEFE;stroke:#20293A;stroke-width:5;stroke-linejoin:round"/><path d="M104 30 L120 14 L136 30 L124 50" style="fill:#F4C041;stroke:#20293A;stroke-width:5;stroke-linejoin:round"/><circle cx="80" cy="60" r="52" style="fill:none;stroke:#CC4177;stroke-width:9"/><line x1="44" y1="24" x2="116" y2="96" style="stroke:#CC4177;stroke-width:9;stroke-linecap:round"/></svg>
+            <b>1</b><p>Never touch the tip</p>
+          </div>
+          <div class="card rule">
+            <svg viewBox="0 0 160 120" aria-hidden="true"><rect x="14" y="88" width="132" height="12" rx="6" style="fill:#20293A"/><path d="M24 74 L120 74 L140 80 L120 86 L24 86 Z" style="fill:#EDEEFE;stroke:#20293A;stroke-width:5;stroke-linejoin:round"/><path d="M60 50 h40 v-16 h-40 z M68 34 v-14 M92 34 v-14" style="fill:#F4C041;stroke:#20293A;stroke-width:5;stroke-linejoin:round;stroke-linecap:round"/><path d="M80 50 C 80 62, 40 58, 30 74" style="fill:none;stroke:#20293A;stroke-width:5;stroke-dasharray:6 6"/></svg>
+            <b>2</b><p>Never set the pen down tip-first, and never leave it plugged in and alone</p>
+          </div>
+          <div class="card rule">
+            <svg viewBox="0 0 160 120" aria-hidden="true"><rect x="66" y="14" width="28" height="70" rx="14" style="fill:#FFFFFF;stroke:#20293A;stroke-width:5"/><circle cx="80" cy="92" r="20" style="fill:#4757F1;stroke:#20293A;stroke-width:5"/><rect x="74" y="50" width="12" height="40" style="fill:#4757F1"/><g style="stroke:#4757F1;stroke-width:5;stroke-linecap:round"><path d="M124 30 v40 M106 40 l36 20 M106 60 l36 -20"/></g><g style="stroke:#4757F1;stroke-width:5;stroke-linecap:round"><path d="M28 40 h22 M28 54 h16"/></g></svg>
+            <b>3</b><p>Unplug it and let it cool before putting it away</p>
+          </div>
+        </div>
+      </div>
+      <template class="n">These three rules go on a poster in every classroom. Students say them out loud before every session.</template>
+    </section>
+
+    <section class="slide" data-part="p1" data-partname="Part 1 · Welcome, recap &amp; safety">
+      <div class="kicker"><span class="num">08</span></div>
+      <h2>PLA only, and fresh air</h2>
+      <div class="body" style="justify-content:center">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:30px">
+          <div class="card" style="padding:40px 34px;background:var(--blue-t)"><div class="bignum" style="color:var(--blue)">PLA</div><p class="cap">Use PLA filament only</p></div>
+          <div class="card" style="padding:40px 34px;background:var(--pink-t)"><div class="bignum" style="color:var(--pink);text-decoration:line-through;text-decoration-thickness:10px">ABS</div><p class="cap">No ABS in the classroom</p></div>
+          <div class="card" style="padding:40px 34px"><svg viewBox="0 0 160 100" style="height:118px;width:auto;display:block" aria-hidden="true"><g style="fill:none;stroke:#20293A;stroke-width:9;stroke-linecap:round"><path d="M10 34 H110 a18 18 0 1 0 -18 -18"/><path d="M10 58 H140 a16 16 0 1 1 -16 16"/><path d="M10 82 H80"/></g></svg><p class="cap">Work in a room with good airflow</p></div>
+        </div>
+      </div>
+      <template class="n">The P1 can also run ABS. The manual warns that ABS can release styrene, so it's off-limits with kids. Our PLA refill is the right choice.</template>
+    </section>
+
+    <section class="slide" data-part="p1" data-partname="Part 1 · Welcome, recap &amp; safety">
+      <div class="kicker"><span class="num">09</span></div>
+      <h2>Cords and power</h2>
+      <div class="body">
+        <div class="split wide-l">
+          <div class="stack">
+            <ul class="ticks">
+              <li>Plan stations around the outlets</li>
+              <li>Tape cords to the table and floor</li>
+              <li>Keep cords away from walkways</li>
+              <li>Optional: a USB power bank with 2A or more</li>
+            </ul>
+          </div>
+          <figure class="photo"><img src="/training/3d-pens-day2/img/pexels-photo-5691487.jpeg" alt="Loose cords tangled across a floor" referrerpolicy="no-referrer"><span class="tag" style="background:var(--pink);color:#fff">Not like this</span><figcaption>Photo: Ksenia Chernaya / Pexels</figcaption></figure>
+        </div>
+      </div>
+      <template class="n">A tripping kid can pull a hot pen off the table. Cord management is a safety issue, not a tidiness issue.</template>
+    </section>
+
+    <section class="slide" data-part="p1" data-partname="Part 1 · Welcome, recap &amp; safety">
+      <div class="kicker"><span class="num">10</span></div>
+      <h2>If someone gets burned</h2>
+      <div class="body" style="justify-content:center">
+        <ol class="steps big">
+          <li>Cool the area under cool running water right away</li>
+          <li>Tell the lead adult</li>
+          <li>Follow your site's first aid policy</li>
+        </ol>
+      </div>
+      <template class="n">Ask each trainee where the nearest sink and first aid kit are at their site.</template>
+    </section>
+
+    <section class="slide" data-part="p1" data-partname="Part 1 · Welcome, recap &amp; safety">
+      <div class="kicker"><span class="num">11</span><span class="badge hands">Run it now</span></div>
+      <h2>Show me your setup: the Pen License</h2>
+      <div class="body">
+        <div class="split" style="grid-template-columns:.8fr 1.2fr;align-items:center">
+          <div class="stack">
+            <p style="font-size:30px;font-weight:700">Before anyone gets a pen, they show:</p>
+            <ul class="ticks sm">
+              <li>Mat in place</li>
+              <li>Cord taped down</li>
+              <li>Pen resting safely</li>
+              <li>The three safety rules, out loud</li>
+            </ul>
+          </div>
+          <div class="license">
+            <div class="lic-head"><span>Pen License</span><span class="lic-sub">3D Pen Makerspace</span></div>
+            <div class="lic-body">
+              <div class="lic-photo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="38" r="18" style="fill:#CCD5E0"/><path d="M18 92 C 22 66, 78 66, 82 92 Z" style="fill:#CCD5E0"/></svg></div>
+              <div class="lic-fields">
+                <div class="lic-line"><small>Name</small><span></span></div>
+                <div class="lic-checks">
+                  <div><i></i>Mat in place</div><div><i></i>Cord taped down</div>
+                  <div><i></i>Pen resting safely</div><div><i></i>Said the 3 safety rules</div>
+                </div>
+                <div class="lic-line"><small>Approved by</small><span></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <template class="n">Run this now with the trainees: each one shows their setup on camera and says the three rules. This is exactly how they'll check students. Then they can plug in.</template>
+    </section>
+
+    <!-- ================= PART 2 ================= -->
+
+    <section class="slide" data-part="p2" data-partname="Part 2 · Mastering the P1">
+      <div class="kicker"><span class="num">12</span></div>
+      <h2>Meet the P1</h2>
+      <div class="body" style="gap:28px">
+        <figure class="photo" style="flex:1;min-height:0"><img src="/training/3d-pens-day2/img/amazon-aplus-44792e8b.jpg" alt="Labeled diagram of the SCRIB3D P1 pen" referrerpolicy="no-referrer" style="object-fit:contain;background:#00BFDE"><figcaption>Diagram: SCRIB3D</figcaption></figure>
+        <div class="parts6">
+          <span><b>1</b>Screen: mode and temperature</span>
+          <span><b>2</b>Temperature + and – buttons</span>
+          <span><b>3</b>Speed slider</span>
+          <span><b>4</b>Forward and reverse buttons</span>
+          <span><b>5</b>Filament loader (back)</span>
+          <span><b>6</b>Power port and indicator lights</span>
+        </div>
+      </div>
+      <template class="n">Have trainees find each part on their own pen.</template>
+    </section>
+
+    <section class="slide" data-part="p2" data-partname="Part 2 · Mastering the P1">
+      <div class="kicker"><span class="num">13</span><span class="badge live"><i></i>Live · overhead camera</span><span class="badge dowm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10m0-5.5V3.5a1.5 1.5 0 0 1 3 0V10m0-5.5a1.5 1.5 0 0 1 3 0V11m0-3.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7l-3-4.6a1.6 1.6 0 0 1 2.6-1.9L7 14" style="fill:none;stroke:#20293A;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/></svg>Do it with me</span></div>
+      <h2>Power up and choose PLA</h2>
+      <div class="body">
+        <div class="split wide-l">
+          <div class="stack">
+            <ol class="steps sm">
+              <li>Plug in the adapter</li>
+              <li>The screen flashes ABS or PLA</li>
+              <li><span>Use the temperature buttons to pick <b>PLA</b></span></li>
+              <li>Press forward to confirm</li>
+              <li><span><span class="dot red"></span>Red light = heating. <span class="dot green"></span>Green light = ready</span></li>
+            </ol>
+          </div>
+          <figure class="photo"><img src="/training/3d-pens-day2/img/amazon-aplus-44792e8b.jpg" alt="Close-up of the P1 screen and indicator lights" referrerpolicy="no-referrer" style="object-position:49% 42%;transform:scale(3.2);transform-origin:49% 42%"><figcaption>Image: SCRIB3D</figcaption></figure>
+        </div>
+      </div>
+      <template class="n"><b>LIVE</b> and <b>DO IT WITH ME</b>. Plugged in by mistake in ABS mode? Unplug and plug back in to choose again.</template>
+    </section>
+
+    <section class="slide" data-part="p2" data-partname="Part 2 · Mastering the P1">
+      <div class="kicker"><span class="num">14</span><span class="badge dowm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10m0-5.5V3.5a1.5 1.5 0 0 1 3 0V10m0-5.5a1.5 1.5 0 0 1 3 0V11m0-3.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7l-3-4.6a1.6 1.6 0 0 1 2.6-1.9L7 14" style="fill:none;stroke:#20293A;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/></svg>Do it with me</span></div>
+      <h2>Load the filament</h2>
+      <div class="body">
+        <div class="split wide-l">
+          <div class="stack">
+            <ol class="steps sm">
+              <li>Snip the filament end straight with the cutters</li>
+              <li>Double-click forward to start feeding</li>
+              <li>Push the filament into the back</li>
+              <li>Wait until plastic comes out of the tip</li>
+            </ol>
+          </div>
+          <figure class="photo"><img src="/training/3d-pens-day2/img/amazon-aplus-d5b88c11.jpg" alt="Inserting filament into the back of the P1" referrerpolicy="no-referrer" style="object-position:16% 43%;transform:scale(3.4);transform-origin:16% 43%"><figcaption>Photo: SCRIB3D</figcaption></figure>
+        </div>
+      </div>
+      <template class="n"><b>DO IT WITH ME</b>. A clean, straight cut feeds much more easily than a bent end.</template>
+    </section>
+
+    <section class="slide" data-part="p2" data-partname="Part 2 · Mastering the P1">
+      <div class="kicker"><span class="num">15</span><span class="badge dowm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10m0-5.5V3.5a1.5 1.5 0 0 1 3 0V10m0-5.5a1.5 1.5 0 0 1 3 0V11m0-3.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7l-3-4.6a1.6 1.6 0 0 1 2.6-1.9L7 14" style="fill:none;stroke:#20293A;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/></svg>Do it with me</span></div>
+      <h2>Temperature and speed</h2>
+      <div class="body">
+        <div class="split" style="grid-template-columns:1.15fr .85fr">
+          <div class="stack" style="gap:24px">
+            <div class="card tablecard">
+              <table class="t">
+                <thead><tr><th>If the plastic is...</th><th>Try this</th></tr></thead>
+                <tbody>
+                  <tr><td>Drippy or stringy</td><td>Lower the temperature or speed up</td></tr>
+                  <tr><td>Stiff or not sticking</td><td>Raise the temperature or slow down</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul class="ticks dots sm">
+              <li>Start in the middle of the PLA range</li>
+              <li>Use the slider: slow for details, faster for filling in</li>
+            </ul>
+          </div>
+          <figure class="photo"><img src="/training/3d-pens-day2/img/amazon-aplus-44792e8b.jpg" alt="The P1 temperature buttons and speed slider" referrerpolicy="no-referrer" style="object-position:47% 46%;transform:scale(2.3);transform-origin:47% 46%"><figcaption>Image: SCRIB3D</figcaption></figure>
+        </div>
+      </div>
+      <template class="n"><b>DO IT WITH ME</b>. Draw a line at slow speed, then fast, and compare.</template>
+    </section>
+
+    <section class="slide" data-part="p2" data-partname="Part 2 · Mastering the P1">
+      <div class="kicker"><span class="num">16</span></div>
+      <h2>How to hold the pen</h2>
+      <div class="body">
+        <div class="split wide-l">
+          <div class="stack" style="gap:30px">
+            <ul class="ticks">
+              <li>Hold it at a steep angle, close to upright, for flat drawing</li>
+              <li>Move slowly and steadily</li>
+              <li>Pause at the start and end of each line</li>
+            </ul>
+            <svg viewBox="0 0 520 170" style="width:440px;height:auto" role="img" aria-label="A pen held at 65 degrees or steeper above the mat">
+              <line x1="20" y1="150" x2="500" y2="150" style="stroke:#20293A;stroke-width:5;stroke-linecap:round"/>
+              <path d="M210 150 A 70 70 0 0 0 239.6 86.6" style="fill:none;stroke:#CC4177;stroke-width:5"/>
+              <path d="M180 150 L 290 -0" style="stroke:#20293A;stroke-width:24;stroke-linecap:round" transform="translate(0,4)"/>
+              <path d="M180 150 L 290 -0" style="stroke:#3FC1E8;stroke-width:16;stroke-linecap:round" transform="translate(0,4)"/>
+              <text x="250" y="132" style="font-size:30px;font-weight:900;fill:#CC4177">65°+</text>
+            </svg>
+          </div>
+          <figure class="photo"><img src="/training/3d-pens-day2/img/amazon-418iexxyhsl.jpg" alt="A hand holding the P1 at a steep angle" referrerpolicy="no-referrer" style="object-position:20% 72%;transform:scale(1.45);transform-origin:20% 72%"><figcaption>Photo: SCRIB3D</figcaption></figure>
+        </div>
+      </div>
+      <template class="n">The manual recommends holding the pen at 65° or more for flat drawing.</template>
+    </section>
+
+    <section class="slide" data-part="p2" data-partname="Part 2 · Mastering the P1">
+      <div class="kicker"><span class="num">17</span><span class="badge live"><i></i>Live · overhead camera</span><span class="badge dowm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10m0-5.5V3.5a1.5 1.5 0 0 1 3 0V10m0-5.5a1.5 1.5 0 0 1 3 0V11m0-3.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7l-3-4.6a1.6 1.6 0 0 1 2.6-1.9L7 14" style="fill:none;stroke:#20293A;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/></svg>Do it with me</span></div>
+      <h2>Unload and change colors</h2>
+      <div class="body" style="justify-content:center">
+        <ul class="ticks" style="gap:26px">
+          <li style="font-size:40px">Unload while the pen is still hot</li>
+          <li style="font-size:40px">Hold reverse until the filament backs out</li>
+          <li style="font-size:40px">Never yank out cold filament</li>
+        </ul>
+      </div>
+      <template class="n"><b>DO IT WITH ME</b>. Everyone swaps to a new color.</template>
+    </section>
+
+    <section class="slide" data-part="p2" data-partname="Part 2 · Mastering the P1">
+      <div class="kicker"><span class="num">18</span></div>
+      <h2>Fixing jams</h2>
+      <div class="body" style="justify-content:center">
+        <ol class="steps">
+          <li><span>Make sure the pen is hot <span class="dot green"></span>(green light)</span></li>
+          <li>Hold reverse and gently remove the filament</li>
+          <li>Snip the end straight and reload it</li>
+          <li>Still stuck? Unplug, let it cool, and tell an adult</li>
+        </ol>
+      </div>
+      <template class="n">Most jams come from bent ends or pulling filament out cold.</template>
+    </section>
+
+    <section class="slide" data-part="p2" data-partname="Part 2 · Mastering the P1">
+      <div class="kicker"><span class="num">19</span></div>
+      <h2>The P1 skill ladder</h2>
+      <div class="body" style="justify-content:flex-end">
+        <div class="ladder" style="display:grid;grid-template-columns:repeat(6,1fr);gap:18px;align-items:end">
+          <div class="card rung" style="height:190px">
+            <svg viewBox="0 0 120 50" aria-hidden="true"><path d="M40 4 L52 18 L68 18 L56 30 L62 46 L40 36 L18 46 L24 30 L12 18 L28 18 Z" style="fill:none;stroke:#CC4177;stroke-width:5;stroke-linejoin:round"/></svg>
+            <div><div class="num">Step 1</div><h3>Outline</h3></div>
+          </div>
+          <div class="card rung" style="height:250px">
+            <svg viewBox="0 0 120 50" aria-hidden="true"><path d="M40 4 L52 18 L68 18 L56 30 L62 46 L40 36 L18 46 L24 30 L12 18 L28 18 Z" style="fill:#CC4177;stroke:#20293A;stroke-width:3;stroke-linejoin:round"/></svg>
+            <div><div class="num">Step 2</div><h3>Fill it in</h3></div>
+          </div>
+          <div class="card rung" style="height:310px">
+            <svg viewBox="0 0 120 50" aria-hidden="true"><rect x="8" y="10" width="30" height="30" rx="3" style="fill:#CC4177;stroke:#20293A;stroke-width:3"/><rect x="46" y="10" width="30" height="30" rx="3" style="fill:#CC4177;stroke:#20293A;stroke-width:3"/><path d="M84 40 L99 10 L114 40 Z" style="fill:#CC4177;stroke:#20293A;stroke-width:3;stroke-linejoin:round"/></svg>
+            <div><div class="num">Step 3</div><h3>Multi-part stencil</h3></div>
+          </div>
+          <div class="card rung" style="height:370px">
+            <svg viewBox="0 0 120 50" aria-hidden="true"><line x1="10" y1="46" x2="110" y2="46" style="stroke:#20293A;stroke-width:4"/><path d="M40 46 V6 M70 46 V12" style="stroke:#CC4177;stroke-width:6;stroke-linecap:round"/></svg>
+            <div><div class="num">Step 4</div><h3>Lines into the air</h3></div>
+          </div>
+          <div class="card rung" style="height:430px">
+            <svg viewBox="0 0 120 50" aria-hidden="true"><path d="M20 44 L60 10" style="stroke:#20293A;stroke-width:6;stroke-linecap:round"/><path d="M100 44 L60 10" style="stroke:#20293A;stroke-width:6;stroke-linecap:round"/><circle cx="60" cy="10" r="8" style="fill:#CC4177;stroke:#20293A;stroke-width:3"/></svg>
+            <div><div class="num">Step 5</div><h3>Weld pieces together</h3></div>
+          </div>
+          <div class="card rung" style="height:490px;background:var(--pink-t)">
+            <svg viewBox="0 0 120 50" aria-hidden="true"><g style="fill:none;stroke:#CC4177;stroke-width:4;stroke-linejoin:round"><path d="M40 14 L64 6 L86 14 L62 22 Z"/><path d="M40 14 L40 38 L62 46 L62 22"/><path d="M86 14 L86 38 L62 46"/><path d="M40 38 L64 30 L86 38" style="stroke-dasharray:3 3"/><path d="M64 6 V30" style="stroke-dasharray:3 3"/></g></svg>
+            <div><div class="num">Step 6</div><h3>Freehand structure</h3></div>
+          </div>
+        </div>
+      </div>
+      <template class="n">Same idea as Day 1, with taller, harder rungs.</template>
+    </section>
+
+    <section class="slide" data-part="p2" data-partname="Part 2 · Mastering the P1">
+      <div class="kicker"><span class="num">20</span><span class="badge dowm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10m0-5.5V3.5a1.5 1.5 0 0 1 3 0V10m0-5.5a1.5 1.5 0 0 1 3 0V11m0-3.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7l-3-4.6a1.6 1.6 0 0 1 2.6-1.9L7 14" style="fill:none;stroke:#20293A;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/></svg>Do it with me</span></div>
+      <h2>Outline and fill</h2>
+      <div class="body">
+        <div class="split wide-l">
+          <div class="stack">
+            <ol class="steps">
+              <li>Slide a stencil under the clear mat</li>
+              <li>Trace the outline</li>
+              <li>Fill it with tight zigzags</li>
+              <li>Let it cool, then peel</li>
+            </ol>
+          </div>
+          <figure class="photo"><img src="/training/3d-pens-day2/img/amazon-61t18umgvql.jpg" alt="Shapes traced and filled over the P1 stencil book" referrerpolicy="no-referrer" style="object-fit:contain;background:#fff"><figcaption>Photo: SCRIB3D</figcaption></figure>
+        </div>
+      </div>
+      <template class="n"><b>DO IT WITH ME</b>. Use a square or star from the stencil book.</template>
+    </section>
+
+    <section class="slide" data-part="p2" data-partname="Part 2 · Mastering the P1">
+      <div class="kicker"><span class="num">21</span><span class="badge live"><i></i>Live · overhead camera</span><span class="badge dowm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10m0-5.5V3.5a1.5 1.5 0 0 1 3 0V10m0-5.5a1.5 1.5 0 0 1 3 0V11m0-3.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7l-3-4.6a1.6 1.6 0 0 1 2.6-1.9L7 14" style="fill:none;stroke:#20293A;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/></svg>Do it with me</span></div>
+      <h2>Build a cube frame</h2>
+      <div class="body" style="gap:26px">
+        <ol class="steps sm" style="grid-template-columns:1fr 1fr;column-gap:40px;row-gap:12px">
+          <li>Trace two identical squares and peel them</li>
+          <li>Stand one square flat</li>
+          <li>Draw a line straight up from each corner. Pause so it hardens</li>
+          <li>Set the second square on top</li>
+          <li>Weld each corner</li>
+        </ol>
+        <svg class="diagram wide-only" viewBox="0 0 1400 330" style="flex:1;min-height:0" role="img" aria-label="Three stages: two flat squares, one square with four upright posts, the finished cube frame"><g id="cube">
+          <g style="stroke:#20293A;stroke-width:3">
+            <rect x="8" y="8" width="432" height="314" rx="18" style="fill:#20293A"/><rect x="0" y="0" width="432" height="314" rx="18" style="fill:#FFFFFF"/>
+            <rect x="492" y="8" width="432" height="314" rx="18" style="fill:#20293A"/><rect x="484" y="0" width="432" height="314" rx="18" style="fill:#FFFFFF"/>
+            <rect x="976" y="8" width="432" height="314" rx="18" style="fill:#20293A"/><rect x="968" y="0" width="432" height="314" rx="18" style="fill:#FAECF1"/>
+          </g>
+          <!-- stage 1: two flat squares (isometric) -->
+          <g style="fill:none;stroke-linejoin:round">
+            <path d="M60 200 L150 170 L240 200 L150 230 Z" style="stroke:#20293A;stroke-width:14"/><path d="M60 200 L150 170 L240 200 L150 230 Z" style="stroke:#CC4177;stroke-width:7"/>
+            <path d="M200 150 L290 120 L380 150 L290 180 Z" style="stroke:#20293A;stroke-width:14"/><path d="M200 150 L290 120 L380 150 L290 180 Z" style="stroke:#CC4177;stroke-width:7"/>
+          </g>
+          <!-- stage 2: base + posts -->
+          <g style="fill:none;stroke-linejoin:round;stroke-linecap:round">
+            <path d="M590 230 L700 195 L810 230 L700 265 Z" style="stroke:#20293A;stroke-width:14"/><path d="M590 230 L700 195 L810 230 L700 265 Z" style="stroke:#CC4177;stroke-width:7"/>
+            <path d="M590 230 V110 M700 195 V75 M810 230 V110 M700 265 V145" style="stroke:#20293A;stroke-width:14"/><path d="M590 230 V110 M700 195 V75 M810 230 V110 M700 265 V145" style="stroke:#F4C041;stroke-width:7"/>
+          </g>
+          <!-- stage 3: cube -->
+          <g style="fill:none;stroke-linejoin:round;stroke-linecap:round">
+            <path d="M1074 230 L1184 195 L1294 230 L1184 265 Z M1074 230 V110 M1184 195 V75 M1294 230 V110 M1184 265 V145 M1074 110 L1184 75 L1294 110 L1184 145 Z" style="stroke:#20293A;stroke-width:14"/>
+            <path d="M1074 230 L1184 195 L1294 230 L1184 265 Z M1074 230 V110 M1184 195 V75 M1294 230 V110 M1184 265 V145 M1074 110 L1184 75 L1294 110 L1184 145 Z" style="stroke:#CC4177;stroke-width:7"/>
+          </g>
+          <g style="fill:#4757F1;stroke:#20293A;stroke-width:3"><circle cx="1074" cy="110" r="11"/><circle cx="1184" cy="75" r="11"/><circle cx="1294" cy="110" r="11"/><circle cx="1184" cy="145" r="11"/></g>
+          <g style="font-size:26px;font-weight:800;fill:#20293A" text-anchor="middle">
+            <text x="216" y="290">Two squares</text><text x="700" y="300">Posts up from each corner</text><text x="1184" y="300">Lid on, weld the corners</text>
+          </g>
+          <g style="fill:#20293A"><polygon points="446,150 474,165 446,180"/><polygon points="930,150 958,165 930,180"/></g>
+        </g></svg>
+        <svg class="diagram compact-only" viewBox="-17 0 466 330" aria-hidden="true"><use href="#cube"/></svg>
+        <svg class="diagram compact-only" viewBox="467 0 466 330" aria-hidden="true"><use href="#cube"/></svg>
+        <svg class="diagram compact-only" viewBox="951 0 466 330" aria-hidden="true"><use href="#cube"/></svg>
+      </div>
+      <template class="n"><b>LIVE</b> then <b>DO IT WITH ME</b>. For lines in the air, go slow and pause at the top so the plastic sets before you pull away.</template>
+    </section>
+
+    <section class="slide" data-part="p2" data-partname="Part 2 · Mastering the P1">
+      <div class="kicker"><span class="num">22</span></div>
+      <h2>Welding tips</h2>
+      <div class="body">
+        <div class="split wide-l">
+          <div class="stack">
+            <ol class="steps">
+              <li>Hold the pieces in place</li>
+              <li>Trace along the seam</li>
+              <li>Hold still for a few seconds</li>
+              <li><span>Add a <span class="hl">second pass</span> for strength</span></li>
+            </ol>
+          </div>
+          <figure class="photo"><img src="/training/3d-pens-day2/img/candle-holder1.jpg" alt="Close-up of welded corner joints on a 3D pen cube" referrerpolicy="no-referrer" style="object-position:80% 82%;transform:scale(1.9);transform-origin:80% 82%"><figcaption>Photo: 3Doodler</figcaption></figure>
+        </div>
+      </div>
+      <template class="n">Weak welds are why structures fall apart. Encourage the second pass.</template>
+    </section>
+
+    <section class="slide" data-part="p2" data-partname="Part 2 · Mastering the P1">
+      <div class="kicker"><span class="num">23</span><span class="badge hands">Checkpoint</span></div>
+      <div class="body" style="margin-top:0">
+        <div class="split" style="grid-template-columns:1fr 1fr;align-items:center">
+          <div class="statement">Show me your <span style="color:var(--pink)">cube frame!</span></div>
+          <figure class="photo" style="height:640px"><img src="/training/3d-pens-day2/img/candle-holder1.jpg" alt="A finished 3D pen cube" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
+        </div>
+      </div>
+      <h2 hidden>Checkpoint</h2>
+      <template class="n">Celebrate every cube, crooked ones included. Ask what was hardest; that's what their students will struggle with too.</template>
+    </section>
+
+    <!-- ================= PART 3 ================= -->
+
+    <section class="slide" data-part="p3" data-partname="Part 3 · Grades 3–8 &amp; design challenge">
+      <div class="kicker"><span class="num">24</span></div>
+      <h2>Set up the room</h2>
+      <div class="body">
+        <div class="split" style="grid-template-columns:.85fr 1.15fr;align-items:center">
+          <ul class="ticks sm">
+            <li>Stations along walls with outlets</li>
+            <li>One clear mat per pen</li>
+            <li>Cords taped down</li>
+            <li>Filament sorted by color</li>
+            <li>Three safety rules posted where everyone can see them</li>
+          </ul>
+          <div><svg class="diagram" viewBox="0 0 820 560" role="img" aria-label="Bird's-eye classroom: pair stations along two walls with outlets, cords taped along the walls, a filament station and the safety poster">
+            <rect x="8" y="8" width="804" height="544" rx="22" style="fill:#20293A"/>
+            <rect x="0" y="0" width="804" height="544" rx="22" style="fill:#FFFFFF;stroke:#20293A;stroke-width:3"/>
+            <!-- outlet walls -->
+            <rect x="0" y="0" width="804" height="16" rx="8" style="fill:#F4C041"/>
+            <rect x="0" y="0" width="16" height="544" rx="8" style="fill:#F4C041"/>
+            <g id="outlet"><rect x="0" y="0" width="22" height="16" rx="4" style="fill:#FFFFFF;stroke:#20293A;stroke-width:2.5"/><line x1="8" y1="5" x2="8" y2="11" style="stroke:#20293A;stroke-width:2"/><line x1="14" y1="5" x2="14" y2="11" style="stroke:#20293A;stroke-width:2"/></g>
+            <use href="#outlet" x="130" y="22"/><use href="#outlet" x="340" y="22"/><use href="#outlet" x="550" y="22"/>
+            <use href="#outlet" x="22" y="200"/><use href="#outlet" x="22" y="380"/>
+            <!-- top wall stations -->
+            <g id="stn">
+              <rect x="0" y="0" width="170" height="80" rx="10" style="fill:#FDF2D9;stroke:#20293A;stroke-width:3"/>
+              <rect x="22" y="14" width="56" height="44" rx="5" style="fill:#EDEEFE;stroke:#20293A;stroke-width:2.5"/>
+              <rect x="92" y="14" width="56" height="44" rx="5" style="fill:#EDEEFE;stroke:#20293A;stroke-width:2.5"/>
+              <circle cx="50" cy="104" r="16" style="fill:#4757F1;stroke:#20293A;stroke-width:3"/>
+              <circle cx="120" cy="104" r="16" style="fill:#CC4177;stroke:#20293A;stroke-width:3"/>
+            </g>
+            <use href="#stn" x="70" y="60"/><use href="#stn" x="280" y="60"/><use href="#stn" x="490" y="60"/>
+            <!-- left wall stations (rotated) -->
+            <g transform="translate(60,250)"><rect x="0" y="0" width="80" height="150" rx="10" style="fill:#FDF2D9;stroke:#20293A;stroke-width:3"/><rect x="12" y="16" width="56" height="50" rx="5" style="fill:#EDEEFE;stroke:#20293A;stroke-width:2.5"/><rect x="12" y="82" width="56" height="50" rx="5" style="fill:#EDEEFE;stroke:#20293A;stroke-width:2.5"/><circle cx="104" cy="42" r="16" style="fill:#4757F1;stroke:#20293A;stroke-width:3"/><circle cx="104" cy="108" r="16" style="fill:#CC4177;stroke:#20293A;stroke-width:3"/></g>
+            <!-- taped cord paths -->
+            <g style="fill:none;stroke:#20293A;stroke-width:4;stroke-dasharray:10 7">
+              <path d="M141 38 V60"/><path d="M351 38 V60"/><path d="M561 38 V60"/><path d="M38 208 H60 V250"/><path d="M38 388 H60"/>
+            </g>
+            <!-- filament + poster -->
+            <rect x="560" y="300" width="200" height="110" rx="12" style="fill:#FFFFFF;stroke:#20293A;stroke-width:3"/>
+            <g style="stroke:#20293A;stroke-width:2.5"><circle cx="600" cy="370" r="14" style="fill:#CC4177"/><circle cx="640" cy="370" r="14" style="fill:#4757F1"/><circle cx="680" cy="370" r="14" style="fill:#F4C041"/><circle cx="720" cy="370" r="14" style="fill:#23935F"/></g>
+            <text x="660" y="336" text-anchor="middle" style="font-size:19px;font-weight:800;fill:#20293A">Filament by color</text>
+            <rect x="320" y="440" width="190" height="64" rx="10" style="fill:#CC4177;stroke:#20293A;stroke-width:3"/>
+            <text x="415" y="480" text-anchor="middle" style="font-size:19px;font-weight:800;fill:#FFFFFF">3 safety rules</text>
+            <!-- legend -->
+            <g style="font-size:17px;font-weight:700;fill:#20293A">
+              <rect x="560" y="450" width="26" height="12" rx="6" style="fill:#F4C041"/><text x="594" y="461">Outlet walls</text>
+              <line x1="560" y1="490" x2="590" y2="490" style="stroke:#20293A;stroke-width:4;stroke-dasharray:8 5"/><text x="598" y="496">Taped cords</text>
+            </g>
+          </svg>
+          <ul class="roomkey compact-only">
+            <li><i class="wall"></i>Outlet walls</li>
+            <li><i class="cord"></i>Taped cords</li>
+            <li><i style="background:var(--blue)"></i>Filament by color</li>
+            <li><i style="background:var(--pink);border-radius:3px"></i>3 safety rules poster</li>
+          </ul></div>
+        </div>
+      </div>
+      <template class="n">Ask each trainee to describe where the outlets are in their room. That decides the whole layout.</template>
+    </section>
+
+    <section class="slide" data-part="p3" data-partname="Part 3 · Grades 3–8 &amp; design challenge">
+      <div class="kicker"><span class="num">25</span></div>
+      <h2>Pairs and roles</h2>
+      <div class="body">
+        <div class="split" style="grid-template-columns:1.05fr .95fr">
+          <div class="stack">
+            <p style="font-size:30px;font-weight:700">Two students share one pen.</p>
+            <div class="roles">
+              <div class="card role"><span class="who">Maker</span><p>Draws with the pen</p></div>
+              <div class="card role"><span class="who">Engineer</span><p>Plans, holds pieces in place, watches for safety</p></div>
+            </div>
+            <div class="card tint" style="padding:18px 26px"><p style="font-size:26px;font-weight:700">Switch roles every 7–10 minutes</p></div>
+          </div>
+          <figure class="photo"><img src="/training/3d-pens-day2/img/edu-hero-2-2.jpg" alt="Older students building a structure together with 3D pens" referrerpolicy="no-referrer" style="object-position:45% 50%"><figcaption>Photo: 3Doodler</figcaption></figure>
+        </div>
+      </div>
+      <template class="n">The Engineer is also the safety buddy. They call out if the pen is set down tip-first.</template>
+    </section>
+
+    <section class="slide" data-part="p3" data-partname="Part 3 · Grades 3–8 &amp; design challenge">
+      <div class="kicker"><span class="num">26</span></div>
+      <h2>Filament budget</h2>
+      <div class="body">
+        <div class="split wide-l">
+          <div class="stack">
+            <ul class="ticks">
+              <li>Give each pair a set amount per project</li>
+              <li>Plan first, then build</li>
+              <li>Return leftovers to the color bins</li>
+            </ul>
+          </div>
+          <figure class="photo"><img src="/training/3d-pens-day2/img/create-12-plastic-img-0859-1.jpg" alt="Filament sorted by color in a box" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
+        </div>
+      </div>
+      <template class="n">A budget makes students plan and keeps supplies from running out halfway through a unit.</template>
+    </section>
+
+    <section class="slide" data-part="p3" data-partname="Part 3 · Grades 3–8 &amp; design challenge">
+      <div class="kicker"><span class="num">27</span></div>
+      <h2>Grades 3–5 vs. 6–8</h2>
+      <div class="body">
+        <div class="card tablecard">
+          <table class="t t3">
+            <thead><tr><th></th><th>Grades 3–5</th><th>Grades 6–8</th></tr></thead>
+            <tbody>
+              <tr><td>Approach</td><td>Stencils, then assemble</td><td>Freehand and design challenges</td></tr>
+              <tr><td>Projects</td><td>Flat shapes joined into 3D</td><td>Structures, functional objects</td></tr>
+              <tr><td>Support</td><td>More demos and checkpoints</td><td>More open-ended time</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <template class="n">Third graders vary a lot. Some may do better on the Start+ at first, and that's fine.</template>
+    </section>
+
+    <section class="slide" data-part="p3" data-partname="Part 3 · Grades 3–8 &amp; design challenge">
+      <div class="kicker"><span class="num">28</span><span class="badge hands">Last 5 minutes</span></div>
+      <h2>Shutdown checklist</h2>
+      <div class="body" style="justify-content:center">
+        <div class="shutcard">
+          <div class="shut-head">Shutdown checklist <span>Every session</span></div>
+          <ol>
+            <li><i></i>Unload filament while the pen is hot</li>
+            <li><i></i>Unplug the pen</li>
+            <li><i></i>Rest it on the mat to cool</li>
+            <li><i></i>Peel scraps off the mat</li>
+            <li><i></i>Count the pens before anyone leaves</li>
+            <li><i></i>Store pens only once they're cool</li>
+          </ol>
+        </div>
+      </div>
+      <template class="n">Leave the last 5 minutes of every session for shutdown.</template>
+    </section>
+
+    <section class="slide" data-part="p3" data-partname="Part 3 · Grades 3–8 &amp; design challenge">
+      <div class="kicker"><span class="num">29</span></div>
+      <h2>The design process</h2>
+      <div class="body" style="justify-content:center">
+        <svg class="diagram wide-only" viewBox="0 0 1400 520" role="img" aria-label="Five-step cycle: Ask, Sketch, Build, Test, Improve, with an arrow from Improve back to Ask">
+          <defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" style="fill:#20293A"/></marker></defs>
+          <g style="fill:none;stroke:#20293A;stroke-width:6" marker-end="url(#ah)">
+            <path d="M300 170 L 390 170"/><path d="M590 170 L 680 170"/><path d="M880 170 L 970 170"/>
+            <path d="M1070 245 C 1070 320, 1000 360, 900 380"/>
+            <path d="M580 400 C 300 420, 180 360, 200 260"/>
+          </g>
+          <g style="stroke:#20293A;stroke-width:3">
+            <rect x="108" y="108" width="190" height="130" rx="20" style="fill:#20293A"/><rect x="100" y="100" width="190" height="130" rx="20" style="fill:#4757F1"/>
+            <rect x="398" y="108" width="190" height="130" rx="20" style="fill:#20293A"/><rect x="390" y="100" width="190" height="130" rx="20" style="fill:#FFFFFF"/>
+            <rect x="688" y="108" width="190" height="130" rx="20" style="fill:#20293A"/><rect x="680" y="100" width="190" height="130" rx="20" style="fill:#F4C041"/>
+            <rect x="978" y="108" width="190" height="130" rx="20" style="fill:#20293A"/><rect x="970" y="100" width="190" height="130" rx="20" style="fill:#FFFFFF"/>
+            <rect x="598" y="338" width="300" height="130" rx="20" style="fill:#20293A"/><rect x="590" y="330" width="300" height="130" rx="20" style="fill:#CC4177"/>
+          </g>
+          <g style="font-size:44px;font-weight:900" text-anchor="middle">
+            <text x="195" y="180" style="fill:#FFFFFF">Ask</text><text x="485" y="180" style="fill:#20293A">Sketch</text>
+            <text x="775" y="180" style="fill:#20293A">Build</text><text x="1065" y="180" style="fill:#20293A">Test</text>
+            <text x="740" y="410" style="fill:#FFFFFF">Improve</text>
+          </g>
+        </svg>
+        <ol class="steps compact-only"><li>Ask</li><li>Sketch</li><li>Build</li><li>Test</li><li>Improve, then back to Ask</li></ol>
+      </div>
+      <template class="n">This cycle turns a craft activity into an engineering lesson. Every challenge follows it.</template>
+    </section>
+
+    <section class="slide" data-part="p3" data-partname="Part 3 · Grades 3–8 &amp; design challenge">
+      <div class="kicker"><span class="num">30</span><span class="badge dowm">Design challenge</span></div>
+      <h2>Phone stand</h2>
+      <div class="body">
+        <div class="split wide-l">
+          <div class="stack" style="gap:20px">
+            <div class="card" style="padding:22px 28px"><div class="num">Goal</div><p style="font-size:30px;font-weight:700;margin-top:6px">Build a stand that holds a phone upright</p></div>
+            <div class="card" style="padding:22px 28px"><div class="num">Rule</div><p style="font-size:30px;font-weight:700;margin-top:6px">Use no more than one color of filament</p></div>
+            <div class="card tint" style="padding:22px 28px"><div class="num">Test</div><p style="font-size:30px;font-weight:700;margin-top:6px">It must hold the phone for 10 seconds</p></div>
+          </div>
+          <figure class="photo"><img src="/training/3d-pens-day2/img/ig-earthmonth.jpg" alt="A phone standing upright in a stand made with a 3D pen" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
+        </div>
+      </div>
+      <template class="n">For classrooms that have rulers, the alternative is the tallest freestanding tower made from 3 meters of filament.</template>
+    </section>
+
+    <section class="slide" data-part="p3" data-partname="Part 3 · Grades 3–8 &amp; design challenge">
+      <div class="kicker"><span class="num">31</span><span class="badge hands">Hands-on · 28 minutes</span></div>
+      <h2>Challenge timing</h2>
+      <div class="body" style="justify-content:center">
+        <div class="timebar">
+          <div style="flex:5;background:var(--blue);color:#fff"><b>5 min</b><span>Sketch your design</span></div>
+          <div style="flex:15;background:var(--yellow)"><b>15 min</b><span>Build</span></div>
+          <div style="flex:3;background:#fff"><b>3 min</b><span>Test it on camera</span></div>
+          <div style="flex:5;background:var(--pink);color:#fff"><b>5 min</b><span>Improve it</span></div>
+        </div>
+        <p style="font-size:24px;font-weight:600;color:var(--slate);margin-top:22px">Bar widths are to scale.</p>
+      </div>
+      <template class="n"><b>Hands-on.</b> Run a visible timer on screen. Both trainees build their own stands.</template>
+    </section>
+
+    <section class="slide" data-part="p3" data-partname="Part 3 · Grades 3–8 &amp; design challenge">
+      <div class="kicker"><span class="num">32</span></div>
+      <h2>Share and debrief</h2>
+      <div class="body" style="justify-content:center">
+        <div class="qs">
+          <div class="q"><i>!</i>Show your stand holding your phone</div>
+          <div class="q"><i>?</i>What would you change?</div>
+          <div class="q"><i>?</i>Where would students get stuck?</div>
+          <div class="q"><i>?</i>How would you run this in your room?</div>
+        </div>
+      </div>
+      <template class="n">Point out how the design process showed up in their own work.</template>
+    </section>
+
+    <!-- ================= PART 4 ================= -->
+
+    <section class="slide" data-part="p4" data-partname="Part 4 · Makerspace &amp; wrap-up">
+      <div class="kicker"><span class="num">33</span></div>
+      <h2>Pens plus makerspace materials</h2>
+      <div class="body">
+        <div class="split wide-l">
+          <div class="stack">
+            <ul class="ticks">
+              <li>Weld and reinforce cardboard builds</li>
+              <li>Add hinges, handles and details</li>
+              <li>Architecture models: buildings, bridges, towers</li>
+              <li>Jewelry, art and name signs</li>
+            </ul>
+          </div>
+          <figure class="photo"><img src="/training/3d-pens-day2/img/fortpitt.jpg" alt="A model bridge made with a 3D pen" referrerpolicy="no-referrer"><figcaption>Photo: 3Doodler</figcaption></figure>
+        </div>
+      </div>
+      <template class="n">Ask what materials they already have in their makerspace, and brainstorm one project for each.</template>
+    </section>
+
+    <section class="slide" data-part="p4" data-partname="Part 4 · Makerspace &amp; wrap-up">
+      <div class="kicker"><span class="num">34</span></div>
+      <h2>A 6-session unit you can run</h2>
+      <div class="body">
+        <div class="card tablecard">
+          <table class="t unit">
+            <thead><tr><th>Session</th><th>Focus</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Safety, Pen License, first lines</td></tr>
+              <tr><td>2</td><td>Skill ladder: outline, fill, stencils</td></tr>
+              <tr><td>3</td><td>Lines in the air and welding: cube frame</td></tr>
+              <tr><td>4</td><td>Design challenge: phone stand or tower</td></tr>
+              <tr><td>5</td><td>Open project: plan and build</td></tr>
+              <tr><td>6</td><td>Finish, showcase and reflect</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <template class="n">The unit can stretch to 8 sessions by making the open project longer.</template>
+    </section>
+
+    <section class="slide" data-part="p4" data-partname="Part 4 · Makerspace &amp; wrap-up">
+      <div class="kicker"><span class="num">35</span></div>
+      <h2>Quick troubleshooting</h2>
+      <div class="body">
+        <div class="card tablecard">
+          <table class="t compact">
+            <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Won't heat up</td><td>Check the adapter is plugged in firmly</td></tr>
+              <tr><td>Nothing comes out</td><td>Wait for the green light, then reload</td></tr>
+              <tr><td>Drippy or stringy</td><td>Lower the temperature or speed up</td></tr>
+              <tr><td>Won't stick</td><td>Raise the temperature, slow down, pause at the ends</td></tr>
+              <tr><td>Jammed</td><td>Reverse while hot, snip the end straight, reload</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <template class="n">Ask trainees to add anything that went wrong for them today.</template>
+    </section>
+
+    <section class="slide" data-part="p4" data-partname="Part 4 · Makerspace &amp; wrap-up">
+      <div class="kicker"><span class="num">36</span></div>
+      <h2>Exit ticket and thank you</h2>
+      <div class="body" style="gap:26px">
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:22px;align-items:stretch">
+          <div class="card tint" style="padding:20px 26px"><p style="font-size:26px;font-weight:800">In the chat: what's the first P1 project you'll run?</p></div>
+          <div class="card tint" style="padding:20px 26px"><p style="font-size:26px;font-weight:800">What's one safety rule you'll post on day one?</p></div>
+          <div class="bubble" style="font-size:52px;padding:18px 34px;align-self:center">Thank you!</div>
+        </div>
+        <div class="collage c4">
+          <figure class="photo"><img src="/training/3d-pens-day2/img/butterfly1.jpg" alt="Day 1 butterfly" referrerpolicy="no-referrer"><span class="tag">Day 1</span></figure>
+          <figure class="photo"><img src="/training/3d-pens-day2/img/trees.jpg" alt="Day 1 standing trees" referrerpolicy="no-referrer"><span class="tag">Day 1</span></figure>
+          <figure class="photo"><img src="/training/3d-pens-day2/img/candle-holder1.jpg" alt="Day 2 cube structure" referrerpolicy="no-referrer"><span class="tag">Day 2</span></figure>
+          <figure class="photo"><img src="/training/3d-pens-day2/img/ig-earthmonth.jpg" alt="Day 2 phone stand" referrerpolicy="no-referrer"><span class="tag">Day 2</span></figure>
+        </div>
+      </div>
+      <template class="n">Thank them, and share how they can reach you with questions once they start running lessons.</template>
+    </section>
+
+
+    <div class="notes" id="notes" hidden></div>
+    <div class="foot"><span>3D Pens in the Makerspace · Day 2: Grades 3–8</span><span id="pager"></span></div>
+    <div class="progress"><span id="bar"></span></div>
+  </div>
+</div>
+
+<div class="controls" aria-label="Slide controls">
+  <button type="button" id="prevBtn">← Prev</button>
+  <button type="button" id="nextBtn">Next →</button>
+  <span class="pager-m compact-only" id="pagerM"></span>
+  <button type="button" id="notesBtn" aria-pressed="false">Notes<span class="wide-only"> on slide (N)</span></button>
+  <button type="button" id="popBtn">Notes window (P)</button>
+  <button type="button" id="fsBtn">Full screen (F)</button>
+</div>
+
+<script>
+(function () {
+  const stage = document.getElementById('stage');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const pager = document.getElementById('pager');
+  const bar = document.getElementById('bar');
+  const partname = document.getElementById('partname');
+  const notes = document.getElementById('notes');
+  const notesBtn = document.getElementById('notesBtn');
+  const compact = window.matchMedia('(max-width: 820px), (max-height: 500px)');
+  let i = 0, pop = null;
+
+  document.querySelectorAll('.photo img').forEach(img => {
+    const fig = img.closest('.photo');
+    fig.dataset.alt = img.alt;
+    img.addEventListener('error', () => fig.classList.add('broken'));
+  });
+
+  function fit() {
+    const s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  function noteHTML(el) { return el.querySelector('template.n') ? el.querySelector('template.n').innerHTML : ''; }
+  function titleOf(el) { const h = el.querySelector('h1,h2'); return h ? h.textContent.trim() : ''; }
+
+  function renderPop() {
+    if (!pop || pop.closed) return;
+    const cur = slides[i], nxt = slides[i + 1];
+    pop.document.getElementById('cur').textContent = (i + 1) + ' / ' + slides.length + ' · ' + titleOf(cur);
+    pop.document.getElementById('body').innerHTML = noteHTML(cur);
+    pop.document.getElementById('next').textContent = nxt ? 'Next: ' + titleOf(nxt) : 'Last slide';
+  }
+  function openPop() {
+    pop = window.open('', 'sta-notes', 'width=560,height=700');
+    if (!pop) return;
+    pop.document.open();
+    pop.document.write('<!doctype html><title>Trainer notes</title><style>body{font:20px/1.5 Inter,system-ui,sans-serif;color:#20293A;background:#FFFBEA;margin:0;padding:24px}#cur{font-weight:800;font-size:22px;margin-bottom:14px}#next{margin-top:22px;padding-top:14px;border-top:2px solid #20293A;color:#4B5567;font-weight:600}b{color:#CC4177}</style><div id="cur"></div><div id="body"></div><div id="next"></div><p style="color:#4B5567;font-size:15px;margin-top:20px">Keep this window off your shared screen. Arrow keys work here too.</p>');
+    pop.document.close();
+    pop.document.addEventListener('keydown', onKey);
+    renderPop();
+  }
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((el, k) => el.classList.toggle('active', k === i));
+    const cur = slides[i];
+    stage.className = 'stage ' + (cur.dataset.part || 'p1');
+    partname.textContent = cur.dataset.partname || '';
+    document.getElementById('pagerM').textContent = (i + 1) + ' / ' + slides.length;
+    cur.scrollTop = 0;
+    pager.innerHTML = '<b>' + (i + 1) + '</b> / ' + slides.length;
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    notes.innerHTML = '<strong>Trainer notes</strong>' + noteHTML(cur);
+    try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
+    renderPop();
+  }
+  function toggleNotes() { notes.hidden = !notes.hidden; notesBtn.setAttribute('aria-pressed', String(!notes.hidden)); }
+  function toggleFs() { try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); } catch (e) {} }
+  function onKey(e) {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'n' || e.key === 'N') toggleNotes();
+    else if (e.key === 'p' || e.key === 'P') openPop();
+    else if (e.key === 'f' || e.key === 'F') toggleFs();
+  }
+  document.addEventListener('keydown', onKey);
+  stage.addEventListener('click', e => { if (compact.matches) return; const r = stage.getBoundingClientRect(); show(e.clientX < r.left + r.width * 0.3 ? i - 1 : i + 1); });
+  // compact layout: swipe left/right between slides (vertical drags scroll the slide)
+  let touch = null;
+  stage.addEventListener('touchstart', e => { touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+  stage.addEventListener('touchend', e => {
+    if (!touch || !compact.matches || (window.visualViewport && window.visualViewport.scale > 1.05)) return;
+    const dx = e.changedTouches[0].clientX - touch.x, dy = e.changedTouches[0].clientY - touch.y;
+    touch = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) show(dx < 0 ? i + 1 : i - 1);
+  }, { passive: true });
+  document.getElementById('prevBtn').onclick = () => show(i - 1);
+  document.getElementById('nextBtn').onclick = () => show(i + 1);
+  notesBtn.onclick = toggleNotes;
+  document.getElementById('popBtn').onclick = openPop;
+  document.getElementById('fsBtn').onclick = toggleFs;
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', () => { const h = parseInt(location.hash.slice(1), 10); if (Number.isFinite(h) && h - 1 !== i) show(h - 1); });
+  fit();
+  const start = parseInt((location.hash || '').slice(1), 10);
+  show(Number.isFinite(start) ? start - 1 : 0);
+})();
+</script>
+</body>
+</html>
